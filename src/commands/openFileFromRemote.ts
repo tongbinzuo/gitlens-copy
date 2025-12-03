@@ -1,6 +1,7 @@
 import { env, Range, Uri, window } from 'vscode';
 import { Schemes } from '../constants';
 import type { Container } from '../container';
+import { t } from '../system/i18n';
 import { command } from '../system/-webview/command';
 import { openTextEditor } from '../system/-webview/vscode/editors';
 import { GlCommandBase } from './commandBase';
@@ -36,8 +37,8 @@ async function openFileOreRevisionFromRemote(container: Container, type: 'file' 
 	}
 
 	const url = await window.showInputBox({
-		prompt: 'Enter a remote file url to open',
-		placeHolder: 'Remote file url',
+		prompt: t('git.enterRemoteFileUrl', 'Enter a remote file url to open'),
+		placeHolder: t('git.remoteFileUrl', 'Remote file url'),
 		value: clipboard,
 		ignoreFocusOut: true,
 	});
@@ -45,7 +46,7 @@ async function openFileOreRevisionFromRemote(container: Container, type: 'file' 
 
 	const local = await container.git.getLocalInfoFromRemoteUri(Uri.parse(url));
 	if (local == null) {
-		void window.showWarningMessage('Unable to parse the provided remote url.');
+		void window.showWarningMessage(t('git.unableToParseRemoteUrl', 'Unable to parse the provided remote url.'));
 		return;
 	}
 
@@ -70,7 +71,7 @@ async function openFileOreRevisionFromRemote(container: Container, type: 'file' 
 		await openTextEditor(uri, { selection: selection, throwOnError: true });
 	} catch {
 		const uris = await window.showOpenDialog({
-			title: 'Open local file',
+			title: t('git.openLocalFile', 'Open local file'),
 			defaultUri: uri,
 			canSelectMany: false,
 			canSelectFolders: false,

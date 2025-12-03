@@ -6,6 +6,7 @@ import { getRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
 import { openTextEditors } from '../system/-webview/vscode/editors';
 import { filterMap } from '../system/array';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { GlCommandBase } from './commandBase';
 
@@ -24,12 +25,12 @@ export class OpenChangedFilesCommand extends GlCommandBase {
 
 		try {
 			if (args.uris == null) {
-				const repo = await getRepositoryOrShowPicker(this.container, 'Open All Changed Files');
+				const repo = await getRepositoryOrShowPicker(this.container, t('git.openAllChangedFiles', 'Open All Changed Files'));
 				if (repo == null) return;
 
 				const status = await repo.git.status.getStatus();
 				if (status == null) {
-					void window.showWarningMessage('Unable to open changed files');
+					void window.showWarningMessage(t('git.unableToOpenChangedFiles', 'Unable to open changed files'));
 
 					return;
 				}
@@ -40,7 +41,7 @@ export class OpenChangedFilesCommand extends GlCommandBase {
 			openTextEditors(args.uris);
 		} catch (ex) {
 			Logger.error(ex, 'OpenChangedFilesCommand');
-			void showGenericErrorMessage('Unable to open all changed files');
+			void showGenericErrorMessage(t('git.unableToOpenAllChangedFiles', 'Unable to open all changed files'));
 		}
 	}
 }

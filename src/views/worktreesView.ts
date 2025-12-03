@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { CancellationToken, ConfigurationChangeEvent, Disposable } from 'vscode';
 import { ProgressLocation, TreeItem, TreeItemCollapsibleState, window } from 'vscode';
 import type { ViewBranchesLayout, ViewFilesLayout, WorktreesViewConfig } from '../config';
@@ -63,7 +64,7 @@ export class WorktreesViewNode extends RepositoriesSubscribeableNode<WorktreesVi
 
 			const repositories = await this.view.getFilteredRepositories();
 			if (!repositories.length) {
-				this.view.message = 'No worktrees could be found.';
+				this.view.message = t('views.noWorktreesFound', 'No worktrees could be found.');
 				return [];
 			}
 
@@ -94,7 +95,7 @@ export class WorktreesViewNode extends RepositoriesSubscribeableNode<WorktreesVi
 	}
 
 	getTreeItem(): TreeItem {
-		const item = new TreeItem('Worktrees', TreeItemCollapsibleState.Expanded);
+		const item = new TreeItem(t('views.worktrees', 'Worktrees'), TreeItemCollapsibleState.Expanded);
 		return item;
 	}
 }

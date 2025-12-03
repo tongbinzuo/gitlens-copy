@@ -1,4 +1,5 @@
-import { ThemeIcon, window } from 'vscode';
+import { l10n, ThemeIcon, window } from 'vscode';
+import { t } from '../../system/i18n';
 import type { OpenChangedFilesCommandArgs } from '../../commands/openChangedFiles';
 import type { OpenOnlyChangedFilesCommandArgs } from '../../commands/openOnlyChangedFiles';
 import { RevealInSideBarQuickInputButton, ShowDetailsViewQuickInputButton } from '../../commands/quickCommand.buttons';
@@ -171,7 +172,7 @@ export class CommitCompareWithWorkingCommandQuickPickItem extends CommandQuickPi
 
 export class CommitCopyIdQuickPickItem extends CommandQuickPickItem {
 	constructor(private readonly commit: GitCommit) {
-		super('Copy SHA', new ThemeIcon('copy'));
+		super(l10n.t('gitlens.command.copySha'), new ThemeIcon('copy'));
 	}
 
 	override execute(): Promise<void> {
@@ -238,7 +239,7 @@ export class CommitOpenChangesCommandQuickPickItem extends CommandQuickPickItem 
 		private readonly commit: GitCommit,
 		private readonly file: string | GitFile,
 	) {
-		super('Open Changes', new ThemeIcon('git-compare'));
+		super(l10n.t('gitlens.command.openChanges'), new ThemeIcon('git-compare'));
 	}
 
 	override execute(options: { preserveFocus?: boolean; preview?: boolean }): Promise<void> {
@@ -251,7 +252,7 @@ export class CommitOpenChangesWithDiffToolCommandQuickPickItem extends CommandQu
 		private readonly commit: GitCommit,
 		private readonly file: string | GitFile,
 	) {
-		super('Open Changes (difftool)', new ThemeIcon('git-compare'));
+		super(l10n.t('gitlens.command.openChangesDifftool'), new ThemeIcon('git-compare'));
 	}
 
 	override execute(): Promise<void> {
@@ -264,7 +265,7 @@ export class CommitOpenChangesWithWorkingCommandQuickPickItem extends CommandQui
 		private readonly commit: GitCommit,
 		private readonly file: string | GitFile,
 	) {
-		super('Open Changes with Working File', new ThemeIcon('git-compare'));
+		super(l10n.t('gitlens.command.openChangesWithWorkingFile'), new ThemeIcon('git-compare'));
 	}
 
 	override execute(options: { preserveFocus?: boolean; preview?: boolean }): Promise<void> {
@@ -294,7 +295,7 @@ export class CommitOpenDirectoryCompareWithWorkingCommandQuickPickItem extends C
 
 export class CommitOpenDetailsCommandQuickPickItem extends CommandQuickPickItem {
 	constructor(private readonly commit: GitCommit) {
-		super('Inspect Commit Details', new ThemeIcon('eye'));
+		super(l10n.t('gitlens.command.inspectCommitDetails'), new ThemeIcon('eye'));
 	}
 
 	override execute(options: { preserveFocus?: boolean; preview?: boolean }): Promise<void> {
@@ -304,7 +305,7 @@ export class CommitOpenDetailsCommandQuickPickItem extends CommandQuickPickItem 
 
 export class CommitOpenInGraphCommandQuickPickItem extends CommandQuickPickItem {
 	constructor(private readonly commit: GitCommit) {
-		super('Open in Commit Graph', new ThemeIcon('gitlens-graph'));
+		super(l10n.t('gitlens.command.openInCommitGraph'), new ThemeIcon('gitlens-graph'));
 	}
 
 	override execute(options: { preserveFocus?: boolean; preview?: boolean }): Promise<void> {
@@ -314,7 +315,7 @@ export class CommitOpenInGraphCommandQuickPickItem extends CommandQuickPickItem 
 
 export class CommitExplainCommandQuickPickItem extends CommandQuickPickItem {
 	constructor(private readonly commit: GitCommit) {
-		super('Explain Changes', new ThemeIcon('sparkle'));
+		super(l10n.t('gitlens.command.explainChanges'), new ThemeIcon('sparkle'));
 	}
 
 	override execute(_options: { preserveFocus?: boolean; preview?: boolean }): Promise<void> {
@@ -405,7 +406,7 @@ export class OpenChangedFilesCommandQuickPickItem extends CommandQuickPickItem {
 			uris: files.map(f => f.uri),
 		};
 
-		super(label ?? 'Open All Changed Files', new ThemeIcon('files'), 'gitlens.openChangedFiles', [commandArgs]);
+		super(label ?? t('git.openAllChangedFiles', 'Open All Changed Files'), new ThemeIcon('files'), 'gitlens.openChangedFiles', [commandArgs]);
 	}
 }
 
@@ -415,7 +416,7 @@ export class OpenOnlyChangedFilesCommandQuickPickItem extends CommandQuickPickIt
 			uris: files.map(f => f.uri),
 		};
 
-		super(label ?? 'Open Changed & Close Unchanged Files', new ThemeIcon('files'), 'gitlens.openOnlyChangedFiles', [
+		super(label ?? t('git.openChangedAndCloseUnchangedFiles', 'Open Changed & Close Unchanged Files'), new ThemeIcon('files'), 'gitlens.openOnlyChangedFiles', [
 			commandArgs,
 		]);
 	}

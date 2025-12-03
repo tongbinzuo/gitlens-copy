@@ -6,6 +6,7 @@ import { GitUri, isGitUri } from '../git/gitUri';
 import { showGenericErrorMessage } from '../messages';
 import { command } from '../system/-webview/command';
 import { getOrOpenTextEditor } from '../system/-webview/vscode/editors';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -49,7 +50,7 @@ export class OpenWorkingFileCommand extends ActiveEditorCommand {
 					.getWorkingUri(args.uri);
 				if (workingUri === undefined) {
 					void window.showWarningMessage(
-						'Unable to open working file. File could not be found in the working tree',
+						t('git.unableToOpenWorkingFileNotFound', 'Unable to open working file. File could not be found in the working tree'),
 					);
 
 					return;
@@ -73,7 +74,7 @@ export class OpenWorkingFileCommand extends ActiveEditorCommand {
 			}));
 		} catch (ex) {
 			Logger.error(ex, 'OpenWorkingFileCommand');
-			void showGenericErrorMessage('Unable to open working file');
+			void showGenericErrorMessage(t('git.unableToOpenWorkingFile', 'Unable to open working file'));
 		}
 	}
 }

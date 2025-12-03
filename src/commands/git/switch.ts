@@ -14,6 +14,7 @@ import type { QuickPickItemOfT } from '../../quickpicks/items/common';
 import { createQuickPickSeparator } from '../../quickpicks/items/common';
 import { executeCommand } from '../../system/-webview/command';
 import { isStringArray } from '../../system/array';
+import { t, tf } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type { PartialStepState, StepGenerator, StepResultGenerator, StepSelection, StepState } from '../quickCommand';
@@ -64,7 +65,7 @@ export interface SwitchGitCommandArgs {
 export class SwitchGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: SwitchGitCommandArgs) {
 		super(container, 'switch', 'switch', 'Switch to...', {
-			description: 'aka checkout, switches to a specified branch',
+			description: t('git.switchDescription', 'aka checkout, switches to a specified branch'),
 		});
 
 		let counter = 0;
@@ -93,7 +94,9 @@ export class SwitchGitCommand extends QuickCommand<State> {
 			{
 				location: ProgressLocation.Notification,
 				title: `${
-					isBranchReference(state.reference) || state.createBranch ? 'Switching to' : 'Checking out'
+					isBranchReference(state.reference) || state.createBranch
+						? t('git.switchingTo', 'Switching to')
+						: t('git.checkingOut', 'Checking out')
 				} ${getReferenceLabel(state.reference, { icon: false, label: false })} in ${
 					state.repos.length === 1 ? state.repos[0].name : `${state.repos.length} repos`
 				}`,

@@ -10,6 +10,7 @@ import { showGitErrorMessage } from '../../messages';
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { executeCommand } from '../../system/-webview/command';
+import { t, tf } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type {
@@ -50,7 +51,10 @@ type RevertStepState<T extends State = State> = ExcludeSome<StepState<T>, 'repo'
 export class RevertGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: RevertGitCommandArgs) {
 		super(container, 'revert', 'revert', 'Revert', {
-			description: 'undoes the changes of specified commits, by creating new commits with inverted changes',
+			description: t(
+				'git.revertDescription',
+				'undoes the changes of specified commits, by creating new commits with inverted changes',
+			),
 		});
 
 		let counter = 0;
@@ -222,12 +226,16 @@ export class RevertGitCommand extends QuickCommand<State> {
 				createFlagsQuickPickItem<Flags>(state.flags, ['--no-edit'], {
 					label: this.title,
 					description: '--no-edit',
-					detail: `Will revert ${getReferenceLabel(state.references)}`,
+					detail: tf('git.willRevert', { reference: getReferenceLabel(state.references) }, `Will revert ${getReferenceLabel(state.references)}`),
 				}),
 				createFlagsQuickPickItem<Flags>(state.flags, ['--edit'], {
-					label: `${this.title} & Edit`,
+					label: tf('git.revertAndEdit', { title: this.title }, `${this.title} & Edit`),
 					description: '--edit',
-					detail: `Will revert and edit ${getReferenceLabel(state.references)}`,
+					detail: tf(
+						'git.willRevertAndEdit',
+						{ reference: getReferenceLabel(state.references) },
+						`Will revert and edit ${getReferenceLabel(state.references)}`,
+					),
 				}),
 			],
 		);

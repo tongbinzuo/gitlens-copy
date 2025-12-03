@@ -1,4 +1,5 @@
-import type { Uri } from 'vscode';
+import type {Uri} from 'vscode';
+import { l10n  } from 'vscode';
 import type {
 	Action,
 	ActionContext,
@@ -473,14 +474,14 @@ export class CommitFormatter extends Formatter<GitCommit, CommitFormatOptions> {
 				)}\`](${InspectCommand.createMarkdownCommandLink(
 					this._item.sha,
 					this._item.repoPath,
-				)} "Inspect Commit Details")`;
+				)} "${l10n.t('gitlens.command.inspectCommitDetails')}")`;
 
 				commands += ` &nbsp;[$(compare-changes)](${DiffWithCommand.createMarkdownCommandLink({
 					lhs: { sha: diffUris.previous.sha ?? '', uri: diffUris.previous.documentUri() },
 					rhs: { sha: diffUris.current.sha ?? '', uri: diffUris.current.documentUri() },
 					repoPath: this._item.repoPath,
 					range: editorLineToDiffRange(this._options.editor?.line),
-				})} "Open Changes with Previous Revision")`;
+				})} "${l10n.t('gitlens.command.openChangesWithPreviousRevision')}")`;
 
 				commands += ` &nbsp;[$(versions)](${OpenFileAtRevisionCommand.createMarkdownCommandLink(
 					Container.instance.git.getRevisionUriFromGitUri(diffUris.previous),
@@ -494,7 +495,7 @@ export class CommitFormatter extends Formatter<GitCommit, CommitFormatOptions> {
 				)}\`](${InspectCommand.createMarkdownCommandLink(
 					this._item.sha,
 					this._item.repoPath,
-				)} "Inspect Commit Details")`;
+				)} "${l10n.t('gitlens.command.inspectCommitDetails')}")`;
 			}
 
 			if (this._options.aiEnabled) {
@@ -502,7 +503,7 @@ export class CommitFormatter extends Formatter<GitCommit, CommitFormatOptions> {
 					repoPath: this._item.repoPath,
 					staged: undefined,
 					source: { source: 'editor:hover', context: { type: 'wip' } },
-				})} "Explain Changes")`;
+				})} "${l10n.t('gitlens.command.explainChanges')}")`;
 			}
 
 			return commands;
@@ -515,7 +516,7 @@ export class CommitFormatter extends Formatter<GitCommit, CommitFormatOptions> {
 
 		commands += ` &nbsp;[$(copy)](${CopyShaToClipboardCommand.createMarkdownCommandLink(
 			this._item.sha,
-		)} "Copy SHA")`;
+		)} "${l10n.t('gitlens.command.copySha')}")`;
 
 		commands += ` &nbsp;[$(compare-changes)](${DiffWithCommand.createMarkdownCommandLink(
 			this._item,
@@ -539,14 +540,14 @@ export class CommitFormatter extends Formatter<GitCommit, CommitFormatOptions> {
 		commands += `${separator}[$(search)](${createMarkdownCommandLink<ShowQuickCommitCommandArgs>(
 			'gitlens.revealCommitInView',
 			{ repoPath: this._item.repoPath, sha: this._item.sha, revealInView: true },
-		)} "Reveal in Side Bar")`;
+		)} "${l10n.t('gitlens.command.revealInSideBar')}")`;
 
 		if (arePlusFeaturesEnabled()) {
 			commands += ` &nbsp;[$(gitlens-graph)](${createMarkdownCommandLink<ShowInCommitGraphCommandArgs>(
 				'gitlens.showInCommitGraph',
 				// Avoid including the message here, it just bloats the command url
 				{ ref: getReferenceFromRevision(this._item, { excludeMessage: true }) },
-			)} "Open in Commit Graph")`;
+			)} "${l10n.t('gitlens.command.openInCommitGraph')}")`;
 		}
 
 		const { pullRequest: pr, remotes } = this._options;
@@ -556,7 +557,7 @@ export class CommitFormatter extends Formatter<GitCommit, CommitFormatOptions> {
 
 			commands += ` &nbsp;[$(globe)](${OpenCommitOnRemoteCommand.createMarkdownCommandLink(
 				this._item.sha,
-			)} "Open Commit on ${providers?.length ? providers[0].name : 'Remote'}")`;
+			)} "${l10n.t('gitlens.command.openCommitOnRemote', providers?.length ? providers[0].name : 'Remote')}")`;
 		}
 
 		if (this._options.aiEnabled) {
@@ -564,7 +565,7 @@ export class CommitFormatter extends Formatter<GitCommit, CommitFormatOptions> {
 				repoPath: this._item.repoPath,
 				rev: this._item.sha,
 				source: { source: 'editor:hover', context: { type: isStash(this._item) ? 'stash' : 'commit' } },
-			})} "Explain Changes")`;
+			})} "${l10n.t('gitlens.command.explainChanges')}")`;
 		}
 
 		if (pr != null) {
@@ -741,7 +742,7 @@ export class CommitFormatter extends Formatter<GitCommit, CommitFormatOptions> {
 				icon = icon ? `<span class="codicon codicon-${icon}"></span>` : '';
 				link = /*html*/ `<a href="${InspectCommand.createMarkdownCommandLink({
 					ref: getReferenceFromRevision(this._item),
-				})}" title="Inspect Commit Details"${
+				})}" title="${l10n.t('gitlens.command.inspectCommitDetails')}"${
 					this._options.htmlFormat?.classes?.link ? ` class="${this._options.htmlFormat.classes.link}"` : ''
 				}>${icon}${label}</a>`;
 				break;

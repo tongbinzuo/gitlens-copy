@@ -1,3 +1,4 @@
+import { t, tf } from '../system/i18n';
 import type { Disposable, QuickInputButton, QuickPickItem } from 'vscode';
 import { env, ThemeIcon, Uri, window } from 'vscode';
 import type { OpenOnRemoteCommandArgs } from '../commands/openOnRemote';
@@ -25,7 +26,7 @@ import { createDirectiveQuickPickItem, Directive } from './items/directive';
 
 export class ConfigureCustomRemoteProviderCommandQuickPickItem extends CommandQuickPickItem {
 	constructor() {
-		super({ label: 'See how to configure a custom remote provider...' });
+		super({ label: t('git.seeHowToConfigureCustomRemoteProvider', 'See how to configure a custom remote provider...') });
 	}
 
 	override async execute(): Promise<void> {
@@ -139,13 +140,13 @@ export class CopyOrOpenRemoteCommandQuickPickItem extends CommandQuickPickItem {
 			const integrationName = providersMetadata[integrationId].name;
 			const connectItem = createQuickPickItemOfT(
 				{
-					label: `Connect to ${integrationName}...`,
-					detail: `Connect an integration with ${integrationName} to create cross-repository pull requests`,
+					label: tf('git.connectTo', { integrationName }, `Connect to ${integrationName}...`),
+					detail: tf('git.connectIntegrationToCreateCrossRepoPRs', { integrationName }, `Connect an integration with ${integrationName} to create cross-repository pull requests`),
 					picked: true,
 				},
 				true,
 			);
-			const cancelItem = createDirectiveQuickPickItem(Directive.Cancel, false, { label: 'Cancel' });
+			const cancelItem = createDirectiveQuickPickItem(Directive.Cancel, false, { label: t('common.cancel', 'Cancel') });
 			const quickpickPromise = new Promise<undefined | QuickPickItem>(resolve => {
 				disposables.push(
 					quickpick.onDidHide(() => resolve(undefined)),
@@ -157,8 +158,8 @@ export class CopyOrOpenRemoteCommandQuickPickItem extends CommandQuickPickItem {
 				);
 			});
 			quickpick.ignoreFocusOut = getQuickPickIgnoreFocusOut();
-			quickpick.title = `Connect ${integrationName} Integration`;
-			quickpick.placeholder = `Requires an integration with ${integrationName} to create cross-repository pull requests`;
+			quickpick.title = tf('git.connectIntegration', { integrationName }, `Connect ${integrationName} Integration`);
+			quickpick.placeholder = tf('git.requiresIntegrationToCreateCrossRepoPRs', { integrationName }, `Requires an integration with ${integrationName} to create cross-repository pull requests`);
 			quickpick.matchOnDetail = true;
 			quickpick.items = [connectItem, cancelItem];
 			quickpick.show();

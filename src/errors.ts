@@ -1,3 +1,4 @@
+import { t, tf } from './system/i18n';
 import type { Uri } from 'vscode';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { CancellationError as _CancellationError } from 'vscode';
@@ -12,11 +13,11 @@ export class AccessDeniedError extends Error {
 	constructor(subscription: Subscription, required: RequiredSubscriptionPlanIds | undefined) {
 		let message;
 		if (subscription.account?.verified === false) {
-			message = 'Email verification required';
+			message = t('git.emailVerificationRequired', 'Email verification required');
 		} else if (required != null && isSubscriptionPaidPlan(required)) {
-			message = 'GitLens Pro required';
+			message = t('git.gitLensProRequired', 'GitLens Pro required');
 		} else {
-			message = 'Plan required';
+			message = t('git.planRequired', 'Plan required');
 		}
 
 		super(message);
@@ -60,7 +61,7 @@ export class AuthenticationError extends Error {
 		let message;
 		let reason: AuthenticationErrorReason | undefined;
 		if (messageOrReason == null) {
-			message = `Unable to get required authentication session for '${id}'`;
+			message = tf('git.unableToGetAuthenticationSession', { id: id }, `Unable to get required authentication session for '${id}'`);
 		} else if (typeof messageOrReason === 'string') {
 			message = messageOrReason;
 			reason = undefined;
@@ -68,13 +69,13 @@ export class AuthenticationError extends Error {
 			reason = messageOrReason;
 			switch (reason) {
 				case AuthenticationErrorReason.UserDidNotConsent:
-					message = `'${id}' authentication is required for this operation`;
+					message = tf('git.authenticationRequiredForOperation', { id: id }, `'${id}' authentication is required for this operation`);
 					break;
 				case AuthenticationErrorReason.Unauthorized:
-					message = `Your '${id}' credentials are either invalid or expired`;
+					message = tf('git.credentialsInvalidOrExpired', { id: id }, `Your '${id}' credentials are either invalid or expired`);
 					break;
 				case AuthenticationErrorReason.Forbidden:
-					message = `Your '${id}' credentials do not have the required access`;
+					message = tf('git.credentialsDoNotHaveAccess', { id: id }, `Your '${id}' credentials do not have the required access`);
 					break;
 			}
 		}
@@ -89,7 +90,7 @@ export class AuthenticationError extends Error {
 
 export class AuthenticationRequiredError extends Error {
 	constructor() {
-		super('Authentication required');
+		super(t('git.authenticationRequired', 'Authentication required'));
 
 		Error.captureStackTrace?.(this, new.target);
 	}
@@ -100,13 +101,13 @@ export class CancellationError extends _CancellationError {
 		super();
 
 		if (this.original) {
-			if (this.original.message.startsWith('Operation cancelled')) {
+			if (this.original.message.startsWith(t('git.operationCancelled', 'Operation cancelled'))) {
 				this.message = this.original.message;
 			} else {
-				this.message = `Operation cancelled; ${this.original.message}`;
+				this.message = `${t('git.operationCancelled', 'Operation cancelled')}; ${this.original.message}`;
 			}
 		} else {
-			this.message = 'Operation cancelled';
+			this.message = t('git.operationCancelled', 'Operation cancelled');
 		}
 		Error.captureStackTrace?.(this, new.target);
 	}
@@ -122,7 +123,7 @@ export class ExtensionNotFoundError extends Error {
 		public readonly extensionName: string,
 	) {
 		super(
-			`Unable to find the ${extensionName} extension (${extensionId}). Please ensure it is installed and enabled.`,
+			tf('git.unableToFindExtension', { name: extensionName, id: extensionId }, `Unable to find the ${extensionName} extension (${extensionId}). Please ensure it is installed and enabled.`),
 		);
 
 		Error.captureStackTrace?.(this, new.target);
@@ -151,28 +152,28 @@ export class OpenVirtualRepositoryError extends Error {
 		let message;
 		let reason: OpenVirtualRepositoryErrorReason | undefined;
 		if (messageOrReason == null) {
-			message = `Unable to open the virtual repository: ${repoPath}`;
+			message = tf('git.unableToOpenVirtualRepository', { repoPath: repoPath }, `Unable to open the virtual repository: ${repoPath}`);
 		} else if (typeof messageOrReason === 'string') {
 			message = messageOrReason;
 			reason = undefined;
 		} else {
 			reason = messageOrReason;
-			message = `Unable to open the virtual repository: ${repoPath}; `;
+			let reasonText = '';
 			switch (reason) {
 				case OpenVirtualRepositoryErrorReason.RemoteHubApiNotFound:
-					message +=
-						'Unable to get required api from the GitHub Repositories extension. Please ensure that the GitHub Repositories extension is installed and enabled';
+					reasonText = t('git.unableToGetRequiredApi', 'Unable to get required api from the GitHub Repositories extension. Please ensure that the GitHub Repositories extension is installed and enabled');
 					break;
 				case OpenVirtualRepositoryErrorReason.NotAGitHubRepository:
-					message += 'Only GitHub repositories are supported currently';
+					reasonText = t('git.onlyGitHubRepositoriesSupported', 'Only GitHub repositories are supported currently');
 					break;
 				case OpenVirtualRepositoryErrorReason.GitHubAuthenticationNotFound:
-					message += 'Unable to get required GitHub authentication';
+					reasonText = t('git.unableToGetGitHubAuthentication', 'Unable to get required GitHub authentication');
 					break;
 				case OpenVirtualRepositoryErrorReason.GitHubAuthenticationDenied:
-					message += 'GitHub authentication is required';
+					reasonText = t('git.githubAuthenticationRequired', 'GitHub authentication is required');
 					break;
 			}
+			message = tf('git.unableToOpenVirtualRepositoryWithReason', { repoPath: repoPath, reason: reasonText }, `Unable to open the virtual repository: ${repoPath}; ${reasonText}`);
 		}
 		super(message);
 
@@ -312,40 +313,40 @@ export class AIError extends Error {
 		let message;
 		switch (reason) {
 			case AIErrorReason.NoEntitlement:
-				message = 'You do not have the required entitlement to use this feature';
+				message = t('git.youDoNotHaveEntitlement', 'You do not have the required entitlement to use this feature');
 				break;
 			case AIErrorReason.RequestTooLarge:
-				message = 'The request is too large';
+				message = t('git.requestTooLarge', 'The request is too large');
 				break;
 			case AIErrorReason.UserQuotaExceeded:
-				message = 'You have exceeded your user token limit';
+				message = t('git.exceededUserTokenLimit', 'You have exceeded your user token limit');
 				break;
 			case AIErrorReason.RateLimitExceeded:
-				message = 'Rate limit exceeded';
+				message = t('git.rateLimitExceeded', 'Rate limit exceeded');
 				break;
 			case AIErrorReason.RateLimitOrFundsExceeded:
-				message = 'Rate limit exceeded or your account is out of funds';
+				message = t('git.rateLimitOrFundsExceeded', 'Rate limit exceeded or your account is out of funds');
 				break;
 			case AIErrorReason.ServiceCapacityExceeded:
-				message = 'Service capacity exceeded';
+				message = t('git.serviceCapacityExceeded', 'Service capacity exceeded');
 				break;
 			case AIErrorReason.NoRequestData:
-				message = original?.message ?? 'No data was provided for the request';
+				message = original?.message ?? t('git.noRequestData', 'No data was provided for the request');
 				break;
 			case AIErrorReason.ModelNotSupported:
-				message = 'Model not supported for this request';
+				message = t('git.modelNotSupported', 'Model not supported for this request');
 				break;
 			case AIErrorReason.Unauthorized:
-				message = 'You are not authorized to use the specified provider or model';
+				message = t('git.notAuthorizedToUseProvider', 'You are not authorized to use the specified provider or model');
 				break;
 			case AIErrorReason.DeniedByOrganization:
-				message = 'Your organization has denied access to the specified provider or model';
+				message = t('git.organizationDeniedAccess', 'Your organization has denied access to the specified provider or model');
 				break;
 			case AIErrorReason.DeniedByUser:
-				message = 'You have denied access to the specified provider or model';
+				message = t('git.userDeniedAccess', 'You have denied access to the specified provider or model');
 				break;
 			default:
-				message = original?.message ?? 'An unknown error occurred';
+				message = original?.message ?? t('git.unknownErrorOccurred', 'An unknown error occurred');
 				break;
 		}
 

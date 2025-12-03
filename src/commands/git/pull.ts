@@ -9,6 +9,7 @@ import type { FlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { isStringArray } from '../../system/array';
 import { fromNow } from '../../system/date';
+import { t, tf } from '../../system/i18n';
 import { pad, pluralize } from '../../system/string';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type {
@@ -48,7 +49,7 @@ type PullStepState<T extends State = State> = ExcludeSome<StepState<T>, 'repos',
 export class PullGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: PullGitCommandArgs) {
 		super(container, 'pull', 'pull', 'Pull', {
-			description: 'fetches and integrates changes from a remote into the current branch',
+			description: t('git.pullDescription', 'fetches and integrates changes from a remote into the current branch'),
 		});
 
 		let counter = 0;
@@ -147,12 +148,16 @@ export class PullGitCommand extends QuickCommand<State> {
 			step = this.createConfirmStep(appendReposToTitle(`Confirm ${context.title}`, state, context), [
 				createFlagsQuickPickItem<Flags>(state.flags, [], {
 					label: this.title,
-					detail: `Will pull ${state.repos.length} repos`,
+					detail: tf('git.willPullRepos', { count: state.repos.length }, `Will pull ${state.repos.length} repos`),
 				}),
 				createFlagsQuickPickItem<Flags>(state.flags, ['--rebase'], {
-					label: `${this.title} with Rebase`,
+					label: tf('git.pullWithRebase', { title: this.title }, `${this.title} with Rebase`),
 					description: '--rebase',
-					detail: `Will pull ${state.repos.length} repos by rebasing`,
+					detail: tf(
+						'git.willPullWithRebase',
+						{ count: state.repos.length },
+						`Will pull ${state.repos.length} repos by rebasing`,
+					),
 				}),
 			]);
 		} else if (isBranchReference(state.reference)) {
@@ -161,8 +166,8 @@ export class PullGitCommand extends QuickCommand<State> {
 					appendReposToTitle(`Confirm ${context.title}`, state, context),
 					[],
 					createDirectiveQuickPickItem(Directive.Cancel, true, {
-						label: `Cancel ${this.title}`,
-						detail: 'Cannot pull a remote branch',
+						label: tf('git.cancelPull', { title: this.title }, `Cancel ${this.title}`),
+						detail: t('git.cannotPullRemoteBranch', 'Cannot pull a remote branch'),
 					}),
 				);
 			} else {
@@ -211,12 +216,12 @@ export class PullGitCommand extends QuickCommand<State> {
 				[
 					createFlagsQuickPickItem<Flags>(state.flags, [], {
 						label: this.title,
-						detail: `Will pull${pullDetails}`,
+						detail: tf('git.willPull', { pullDetails: pullDetails }, `Will pull${pullDetails}`),
 					}),
 					createFlagsQuickPickItem<Flags>(state.flags, ['--rebase'], {
-						label: `${this.title} with Rebase`,
+						label: tf('git.pullWithRebase', { title: this.title }, `${this.title} with Rebase`),
 						description: '--rebase',
-						detail: `Will pull and rebase${pullDetails}`,
+						detail: tf('git.willPullAndRebase', { pullDetails: pullDetails }, `Will pull and rebase${pullDetails}`),
 					}),
 				],
 				undefined,

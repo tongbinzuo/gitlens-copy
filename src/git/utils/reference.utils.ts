@@ -1,3 +1,4 @@
+import { t } from '../../system/i18n';
 import { GlyphChars } from '../../constants';
 import { capitalize } from '../../system/string';
 import type {
@@ -128,9 +129,9 @@ export function getReferenceLabel(
 				let label;
 				if (options.label) {
 					if (options.capitalize && options.expand) {
-						label = `${ref.remote ? 'Remote ' : ''}Branch `;
+						label = `${ref.remote ? t('git.remote', 'Remote') + ' ' : ''}${t('git.branch', 'Branch')} `;
 					} else {
-						label = `${ref.remote ? 'remote ' : ''}branch `;
+						label = `${ref.remote ? t('git.remote', 'remote') + ' ' : ''}${t('git.branch', 'branch')} `;
 					}
 				} else {
 					label = '';
@@ -155,7 +156,7 @@ export function getReferenceLabel(
 						}`;
 					}
 
-					result = `${options.label ? 'stash ' : ''}${
+					result = `${options.label ? t('git.stash', 'stash') + ' ' : ''}${
 						options.icon
 							? `$(archive)${GlyphChars.Space}${message ?? ref.name}`
 							: (message ?? (ref.stashNumber ? `#${ref.stashNumber}` : ref.name))
@@ -177,12 +178,12 @@ export function getReferenceLabel(
 						if (options?.quoted) {
 							refName = `'${refName}'`;
 						}
-						prefix = 'before ';
+						prefix = t('git.before', 'before') + ' ';
 					} else {
 						prefix = '';
 					}
 
-					result = `${options.label ? `${prefix}commit ` : ''}${
+					result = `${options.label ? `${prefix}${t('git.commit', 'commit')} ` : ''}${
 						options.icon
 							? `$(git-commit)${GlyphChars.Space}${refName}${message ?? ''}`
 							: `${refName}${message ?? ''}`
@@ -198,11 +199,11 @@ export function getReferenceLabel(
 	const expanded = options.expand ? ` (${refs.map(r => r.name).join(', ')})` : '';
 	switch (refs[0].refType) {
 		case 'branch':
-			return `${refs.length} branches${expanded}`;
+			return tf('git.branchesCount', { count: String(refs.length) }, `${refs.length} branches`) + expanded;
 		case 'tag':
-			return `${refs.length} tags${expanded}`;
+			return tf('git.tagsCount', { count: String(refs.length) }, `${refs.length} tags`) + expanded;
 		default:
-			return `${refs.length} ${isStashReference(refs[0]) ? 'stashes' : 'commits'}${expanded}`;
+			return tf(isStashReference(refs[0]) ? 'git.stashesCount' : 'git.commitsCount', { count: String(refs.length) }, `${refs.length} ${isStashReference(refs[0]) ? 'stashes' : 'commits'}`) + expanded;
 	}
 }
 
@@ -216,13 +217,13 @@ export function getReferenceNameWithoutRemote(ref: GitReference): string {
 export function getReferenceTypeLabel(ref: GitReference | undefined): 'Branch' | 'Commit' | 'Stash' | 'Tag' {
 	switch (ref?.refType) {
 		case 'branch':
-			return 'Branch';
+			return t('git.branch', 'Branch') as 'Branch';
 		case 'stash':
-			return 'Stash';
+			return t('git.stash', 'Stash') as 'Stash';
 		case 'tag':
-			return 'Tag';
+			return t('git.tag', 'Tag') as 'Tag';
 		default:
-			return 'Commit';
+			return t('git.commit', 'Commit') as 'Commit';
 	}
 }
 

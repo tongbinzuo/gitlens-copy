@@ -5,6 +5,7 @@ import type { GitStatus } from '../../git/models/status';
 import { createReference, getReferenceLabel } from '../../git/utils/reference.utils';
 import { CommandQuickPickItem } from '../../quickpicks/items/common';
 import { GitWizardQuickPickItem } from '../../quickpicks/items/gitWizard';
+import { t } from '../../system/i18n';
 import { pad } from '../../system/string';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type { PartialStepState, StepGenerator, StepState } from '../quickCommand';
@@ -32,7 +33,7 @@ type StatusStepState<T extends State = State> = ExcludeSome<StepState<T>, 'repo'
 export class StatusGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: StatusGitCommandArgs) {
 		super(container, 'status', 'status', 'Status', {
-			description: 'shows status information about a repository',
+			description: t('git.statusDescription', 'shows status information about a repository'),
 		});
 
 		let counter = 0;

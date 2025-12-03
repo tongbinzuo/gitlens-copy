@@ -1,5 +1,6 @@
 import type { QuickInputButton } from 'vscode';
 import type { StoredRecentUsage } from '../constants.storage';
+import { t } from '../system/i18n';
 import type { Container } from '../container';
 import { LaunchpadCommand } from '../plus/launchpad/launchpad';
 import { AssociateIssueWithBranchCommand, StartWorkCommand } from '../plus/startWork/startWork';
@@ -53,7 +54,7 @@ export class QuickWizardRootStep implements QuickPickStep<QuickCommand> {
 	ignoreFocusOut = false;
 	readonly items: QuickCommand[];
 	readonly matchOnDescription = true;
-	readonly placeholder: string = 'Choose a command';
+	readonly placeholder: string = t('git.chooseCommand', 'Choose a command');
 	readonly title: string = 'GitLens';
 
 	private readonly hiddenItems: QuickCommand[];

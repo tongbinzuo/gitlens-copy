@@ -11,6 +11,7 @@ import { showStashPicker } from '../quickpicks/stashPicker';
 import { command, executeCommand } from '../system/-webview/command';
 import { selectionToDiffRange } from '../system/-webview/vscode/editors';
 import { basename } from '../system/path';
+import { t, tf } from '../system/i18n';
 import { pad } from '../system/string';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -49,13 +50,13 @@ export class DiffWithRevisionFromCommand extends ActiveEditorCommand {
 		let ref;
 		let sha;
 		if (args?.stash) {
-			const title = `Open Changes with Stash${pad(GlyphChars.Dot, 2, 2)}`;
+			const title = `${t('git.openChangesWithStash', 'Open Changes with Stash')}${pad(GlyphChars.Dot, 2, 2)}`;
 			const pick = await showStashPicker(
 				svc.stash?.getStash(),
 				`${title}${gitUri.getFormattedFileName({ truncateTo: quickPickTitleMaxChars - title.length })}`,
-				'Choose a stash to compare with',
+				t('git.chooseStashToCompare', 'Choose a stash to compare with'),
 				{
-					empty: `No stashes with '${gitUri.getFormattedFileName()}' found`,
+					empty: tf('git.noStashesWithFile', { fileName: gitUri.getFormattedFileName() }, `No stashes with '${gitUri.getFormattedFileName()}' found`),
 					// Stashes should always come with files, so this should be fine (but protect it just in case)
 					filter: c => c.anyFiles?.some(f => f.path === path || f.originalPath === path) ?? true,
 				},
@@ -65,11 +66,11 @@ export class DiffWithRevisionFromCommand extends ActiveEditorCommand {
 			ref = pick.ref;
 			sha = ref;
 		} else {
-			const title = `Open Changes with Branch or Tag${pad(GlyphChars.Dot, 2, 2)}`;
+			const title = `${t('git.openChangesWithBranchOrTag', 'Open Changes with Branch or Tag')}${pad(GlyphChars.Dot, 2, 2)}`;
 			const pick = await showReferencePicker(
 				gitUri.repoPath,
 				`${title}${gitUri.getFormattedFileName({ truncateTo: quickPickTitleMaxChars - title.length })}`,
-				'Choose a reference (branch, tag, etc) to compare with',
+				t('git.chooseReferenceToCompare', 'Choose a reference (branch, tag, etc) to compare with'),
 				{
 					allowedAdditionalInput: { rev: true },
 				},

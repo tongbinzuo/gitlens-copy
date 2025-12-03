@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import slug from 'slug';
 import type { QuickInputButton, QuickPick, QuickPickItem } from 'vscode';
 import { Uri } from 'vscode';
@@ -120,14 +121,14 @@ type ManageIntegrationsItem = QuickPickItem & {
 };
 
 const connectMoreIntegrationsItem: ConnectMoreIntegrationsItem = {
-	label: 'Connect an Additional Integration...',
-	detail: 'Connect additional integrations to view and start work on their issues',
+	label: t('startWork.connectAdditionalIntegration', 'Connect an Additional Integration...'),
+	detail: t('startWork.connectAdditionalIntegrationDetail', 'Connect additional integrations to view and start work on their issues'),
 	item: undefined,
 };
 
 const manageIntegrationsItem: ManageIntegrationsItem = {
-	label: 'Manage integrations...',
-	detail: 'Manage your connected integrations',
+	label: t('startWork.manageIntegrations', 'Manage integrations...'),
+	detail: t('startWork.manageIntegrationsDetail', 'Manage your connected integrations'),
 	item: undefined,
 };
 
@@ -150,8 +151,8 @@ export abstract class StartWorkBaseCommand extends QuickCommand<State> {
 		args?: StartWorkBaseCommandArgs,
 		key: string = 'startWork',
 		label: string = 'startWork',
-		title: string = `Start Work\u00a0\u00a0${proBadge}`,
-		description: string = 'Start work on an issue',
+		title: string = `${t('startWork.startWork', 'Start Work')}\u00a0\u00a0${proBadge}`,
+		description: string = t('startWork.startWorkOnIssue', 'Start work on an issue'),
 		telemetryEventKey: 'startWork' | 'associateIssueWithBranch' = 'startWork',
 	) {
 		super(container, key, label, title, {
@@ -302,8 +303,8 @@ export abstract class StartWorkBaseCommand extends QuickCommand<State> {
 					confirmations.push(
 						createQuickPickItemOfT(
 							{
-								label: 'Connect to GitHub...',
-								detail: 'Will connect to GitHub to provide access to your pull requests and issues',
+								label: t('startWork.connectToGitHub', 'Connect to GitHub...'),
+								detail: t('startWork.connectToGitHubDetail', 'Will connect to GitHub to provide access to your pull requests and issues'),
 							},
 							integration,
 						),
@@ -315,13 +316,13 @@ export abstract class StartWorkBaseCommand extends QuickCommand<State> {
 		}
 
 		const step = this.createConfirmStep(
-			`${this.title} \u00a0\u2022\u00a0 Connect an Integration`,
+			tf('startWork.connectIntegrationTitle', { title: this.title }, `${this.title} \u00a0\u2022\u00a0 Connect an Integration`),
 			confirmations,
-			createDirectiveQuickPickItem(Directive.Cancel, false, { label: 'Cancel' }),
+			createDirectiveQuickPickItem(Directive.Cancel, false, { label: t('common.cancel', 'Cancel') }),
 			{
 				placeholder:
 					this.overrides?.placeholders?.localIntegrationConnect ??
-					'Connect an integration to view its issues in Start Work',
+					t('startWork.connectIntegrationToViewIssues', 'Connect an integration to view its issues in Start Work'),
 				buttons: [],
 				ignoreFocusOut: false,
 			},
@@ -362,16 +363,21 @@ export abstract class StartWorkBaseCommand extends QuickCommand<State> {
 		let selection;
 		if (overrideStep == null) {
 			step = this.createConfirmStep(
-				`${this.title} \u00a0\u2022\u00a0 Connect an ${
+				tf('startWork.connectIntegrationWithAdditional', {
+					title: this.title,
+					additional: hasConnectedIntegration ? 'Additional ' : '',
+				}, `${this.title} \u00a0\u2022\u00a0 Connect an ${
 					hasConnectedIntegration ? 'Additional ' : ''
-				}Integration`,
+				}Integration`),
 				[
 					createQuickPickItemOfT(
 						{
-							label: `Connect an ${hasConnectedIntegration ? 'Additional ' : ''}Integration...`,
+							label: tf('startWork.connectIntegrationLabel', {
+								additional: hasConnectedIntegration ? 'Additional ' : '',
+							}, `Connect an ${hasConnectedIntegration ? 'Additional ' : ''}Integration...`),
 							detail: hasConnectedIntegration
-								? 'Connect additional integrations to view their issues'
-								: 'Connect an integration to accelerate your work',
+								? t('startWork.connectAdditionalIntegrationsToViewIssues', 'Connect additional integrations to view their issues')
+								: t('startWork.connectIntegrationToAccelerateWork', 'Connect an integration to accelerate your work'),
 							picked: true,
 						},
 						true,

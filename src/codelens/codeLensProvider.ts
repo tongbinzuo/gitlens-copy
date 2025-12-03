@@ -30,6 +30,7 @@ import { configuration } from '../system/-webview/configuration';
 import { isVirtualUri } from '../system/-webview/vscode/uris';
 import { is, once } from '../system/function';
 import { filterMap, find, first, join, map } from '../system/iterable';
+import { t, tf } from '../system/i18n';
 import { getLoggableName, Logger } from '../system/logger';
 import { startLogScope } from '../system/logger.scope';
 import { pluralize } from '../system/string';
@@ -460,10 +461,10 @@ export class GitCodeLensProvider implements CodeLensProvider, Disposable {
 
 	private resolveGitRecentChangeCodeLens(lens: GitRecentChangeCodeLens, _token: CancellationToken): CodeLens {
 		const blame = lens.getBlame();
-		if (blame == null) return applyCommandWithNoClickAction('Unknown, (Blame failed)', lens);
+		if (blame == null) return applyCommandWithNoClickAction(t('git.unknownBlameFailed', 'Unknown, (Blame failed)'), lens);
 
 		const recentCommit = first(blame.commits.values());
-		if (recentCommit == null) return applyCommandWithNoClickAction('Unknown, (Blame failed)', lens);
+		if (recentCommit == null) return applyCommandWithNoClickAction(t('git.unknownBlameFailed', 'Unknown, (Blame failed)'), lens);
 
 		// TODO@eamodio This is FAR too expensive, but this accounts for commits that delete lines -- is there another way?
 		// if (lens.uri != null) {
@@ -536,14 +537,14 @@ export class GitCodeLensProvider implements CodeLensProvider, Disposable {
 
 	private resolveGitAuthorsCodeLens(lens: GitAuthorsCodeLens, _token: CancellationToken): CodeLens {
 		const blame = lens.getBlame();
-		if (blame == null) return applyCommandWithNoClickAction('? authors (Blame failed)', lens);
+		if (blame == null) return applyCommandWithNoClickAction(t('git.authorsBlameFailed', '? authors (Blame failed)'), lens);
 
 		const count = blame.authors.size;
-		const author = first(blame.authors.values())?.name ?? 'Unknown';
+		const author = first(blame.authors.values())?.name ?? t('git.unknown', 'Unknown');
 		const andOthers =
-			count > 1 ? ` and ${pluralize('one other', count - 1, { only: true, plural: 'others' })}` : '';
+			count > 1 ? ` ${t('git.and', 'and')} ${pluralize(t('git.oneOther', 'one other'), count - 1, { only: true, plural: t('git.others', 'others') })}` : '';
 
-		let title = `${pluralize('author', count, { zero: '?' })} (${author}${andOthers})`;
+		let title = `${pluralize(t('git.author', 'author'), count, { zero: '?' })} (${author}${andOthers})`;
 		if (configuration.get('debug')) {
 			title += ` [${lens.languageId}: ${SymbolKind[lens.symbol.kind]}(${lens.range.start.character}-${
 				lens.range.end.character

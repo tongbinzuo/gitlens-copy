@@ -10,6 +10,7 @@ import { getRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
 import { configuration } from '../system/-webview/configuration';
 import { filterMap } from '../system/array';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { GlCommandBase } from './commandBase';
 import type { CommandContext } from './commandContext';
@@ -150,7 +151,7 @@ export class ExternalDiffCommand extends GlCommandBase {
 				const uri = editor.document.uri;
 				const status = await repo.git.status.getStatusForFile?.(uri);
 				if (status == null) {
-					void window.showInformationMessage("The current file doesn't have any changes");
+					void window.showInformationMessage(t('git.currentFileHasNoChanges', "The current file doesn't have any changes"));
 
 					return;
 				}
@@ -170,9 +171,9 @@ export class ExternalDiffCommand extends GlCommandBase {
 
 			const tool = configuration.get('advanced.externalDiffTool') || (await repo.git.diff.getDiffTool?.());
 			if (!tool) {
-				const viewDocs = 'View Git Docs';
+				const viewDocs = t('git.viewGitDocs', 'View Git Docs');
 				const result = await window.showWarningMessage(
-					'Unable to open changes because no Git diff tool is configured',
+					t('git.unableToOpenChangesNoDiffTool', 'Unable to open changes because no Git diff tool is configured'),
 					viewDocs,
 				);
 				if (result === viewDocs) {
@@ -194,7 +195,7 @@ export class ExternalDiffCommand extends GlCommandBase {
 			}
 		} catch (ex) {
 			Logger.error(ex, 'ExternalDiffCommand');
-			void showGenericErrorMessage('Unable to open changes in diff tool');
+			void showGenericErrorMessage(t('git.unableToOpenChangesInDiffTool', 'Unable to open changes in diff tool'));
 		}
 	}
 }

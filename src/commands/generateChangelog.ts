@@ -10,6 +10,7 @@ import type { AIGenerateChangelogChanges } from '../plus/ai/actions/generateChan
 import { getAIResultContext } from '../plus/ai/utils/-webview/ai.utils';
 import { showComparisonPicker } from '../quickpicks/comparisonPicker';
 import { command } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import type { Lazy } from '../system/lazy';
 import { lazy } from '../system/lazy';
 import { Logger } from '../system/logger';
@@ -36,14 +37,19 @@ export class GenerateChangelogCommand extends GlCommandBase {
 					switch (step) {
 						case 1:
 							return {
-								title: 'Generate Changelog',
-								placeholder: 'Choose a reference (branch, tag, etc) to generate a changelog for',
+								title: t('ai.generateChangelog', 'Generate Changelog'),
+								placeholder: t(
+									'ai.chooseReferenceForChangelog',
+									'Choose a reference (branch, tag, etc) to generate a changelog for',
+								),
 							};
 						case 2:
 							return {
-								title: `Generate Changelog \u2022 Select Base to Start From`,
-								placeholder:
+								title: t('ai.selectBaseForChangelog', 'Generate Changelog • Select Base to Start From'),
+								placeholder: t(
+									'ai.chooseBaseReferenceForChangelog',
 									'Choose a base reference (branch, tag, etc) to generate the changelog from',
+								),
 							};
 					}
 				},

@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { CancellationToken, ConfigurationChangeEvent, Disposable } from 'vscode';
 import { ProgressLocation, TreeItem, TreeItemCollapsibleState, window } from 'vscode';
 import type { BranchesViewConfig, ViewBranchesLayout, ViewFilesLayout } from '../config';
@@ -63,7 +64,7 @@ export class BranchesViewNode extends RepositoriesSubscribeableNode<BranchesView
 
 			const repositories = await this.view.getFilteredRepositories();
 			if (!repositories.length) {
-				this.view.message = 'No branches could be found.';
+				this.view.message = t('views.noBranchesFound', 'No branches could be found.');
 				return [];
 			}
 
@@ -91,7 +92,7 @@ export class BranchesViewNode extends RepositoriesSubscribeableNode<BranchesView
 					!b.remote || (showRemoteBranches && defaultRemote != null && b.getRemoteName() === defaultRemote),
 			});
 			if (!branches.values.length) {
-				this.view.message = 'No branches could be found.';
+				this.view.message = t('views.noBranchesFound', 'No branches could be found.');
 				void child.ensureSubscription();
 
 				return [];
@@ -106,7 +107,7 @@ export class BranchesViewNode extends RepositoriesSubscribeableNode<BranchesView
 	}
 
 	getTreeItem(): TreeItem {
-		const item = new TreeItem('Branches', TreeItemCollapsibleState.Expanded);
+		const item = new TreeItem(t('views.branches', 'Branches'), TreeItemCollapsibleState.Expanded);
 		return item;
 	}
 }

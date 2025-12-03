@@ -6,6 +6,7 @@ import { GitUri } from '../git/gitUri';
 import { showGenericErrorMessage } from '../messages';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command, executeCoreCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -57,7 +58,12 @@ export class GenerateCommitMessageCommand extends ActiveEditorCommand {
 
 			const gitUri = uri != null ? await GitUri.fromUri(uri) : undefined;
 
-			repo = await getBestRepositoryOrShowPicker(this.container, gitUri, editor, 'Generate Commit Message');
+			repo = await getBestRepositoryOrShowPicker(
+				this.container,
+				gitUri,
+				editor,
+				t('ai.generateCommitMessage', 'Generate Commit Message'),
+			);
 		}
 		if (repo == null) return;
 
@@ -71,7 +77,10 @@ export class GenerateCommitMessageCommand extends ActiveEditorCommand {
 				{ source: args?.source ?? 'commandPalette' },
 				{
 					context: currentMessage,
-					progress: { location: ProgressLocation.Notification, title: 'Generating commit message...' },
+					progress: {
+						location: ProgressLocation.Notification,
+						title: t('ai.generatingCommitMessage', 'Generating commit message...'),
+					},
 				},
 			);
 			if (result == null || result === 'cancelled') return;

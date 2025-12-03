@@ -16,6 +16,7 @@ import { command } from '../system/-webview/command';
 import { splitPath } from '../system/-webview/path';
 import { diffRangeToEditorLine, selectionToDiffRange } from '../system/-webview/vscode/editors';
 import { createMarkdownCommandLink } from '../system/commands';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { pad } from '../system/string';
 import { ActiveEditorCommand } from './commandBase';
@@ -96,7 +97,7 @@ export class OpenFileAtRevisionCommand extends ActiveEditorCommand {
 			}
 
 			if (args.revisionUri == null) {
-				void showGenericErrorMessage('Unable to open blame');
+				void showGenericErrorMessage(t('git.unableToOpenBlame', 'Unable to open blame'));
 				return undefined;
 			}
 		}

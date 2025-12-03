@@ -4,6 +4,7 @@ import { resetAvatarCache } from '../avatars';
 import type { Container } from '../container';
 import type { QuickPickItemOfT } from '../quickpicks/items/common';
 import { createQuickPickSeparator } from '../quickpicks/items/common';
+import { t } from '../system/i18n';
 import { command } from '../system/-webview/command';
 import { configuration } from '../system/-webview/configuration';
 import { GlCommandBase } from './commandBase';
@@ -34,55 +35,55 @@ export class ResetCommand extends GlCommandBase {
 
 		const items: ResetQuickPickItem[] = [
 			{
-				label: 'AI Keys...',
-				detail: 'Clears any locally stored AI keys',
+				label: t('git.aiKeys', 'AI Keys...'),
+				detail: t('git.clearsStoredAIKeys', 'Clears any locally stored AI keys'),
 				item: 'ai',
 			},
 			{
-				label: 'AI Confirmations...',
-				detail: 'Clears any accepted AI confirmations',
+				label: t('git.aiConfirmations', 'AI Confirmations...'),
+				detail: t('git.clearsAcceptedAIConfirmations', 'Clears any accepted AI confirmations'),
 				item: 'ai:confirmations',
 			},
 			{
-				label: 'Avatars...',
-				detail: 'Clears the stored avatar cache',
+				label: t('git.avatars', 'Avatars...'),
+				detail: t('git.clearsAvatarCache', 'Clears the stored avatar cache'),
 				item: 'avatars',
 			},
 			{
-				label: 'Banners...',
-				detail: 'Resets dismissed banners/notices',
+				label: t('git.banners', 'Banners...'),
+				detail: t('git.resetsDismissedBanners', 'Resets dismissed banners/notices'),
 				item: 'banners',
 			},
 			{
-				label: 'Integrations (Authentication)...',
-				detail: 'Clears any locally stored authentication for integrations',
+				label: t('git.integrations', 'Integrations (Authentication)...'),
+				detail: t('git.clearsStoredAuthentication', 'Clears any locally stored authentication for integrations'),
 				item: 'integrations',
 			},
 			{
-				label: 'Repository Access...',
-				detail: 'Clears the stored repository access cache',
+				label: t('git.repositoryAccess', 'Repository Access...'),
+				detail: t('git.clearsRepositoryAccessCache', 'Clears the stored repository access cache'),
 				item: 'repositoryAccess',
 			},
 			{
-				label: 'Suppressed Warnings...',
-				detail: 'Clears any suppressed warnings, e.g. messages with "Don\'t Show Again" options',
+				label: t('git.suppressedWarnings', 'Suppressed Warnings...'),
+				detail: t('git.clearsSuppressedWarnings', 'Clears any suppressed warnings, e.g. messages with "Don\'t Show Again" options'),
 				item: 'suppressedWarnings',
 			},
 			{
-				label: 'Usage Tracking...',
-				detail: 'Clears any locally tracked usage, typically used for first time experience',
+				label: t('git.usageTracking', 'Usage Tracking...'),
+				detail: t('git.clearsTrackedUsage', 'Clears any locally tracked usage, typically used for first time experience'),
 				item: 'usageTracking',
 			},
 			{
-				label: 'Workspace Storage...',
-				detail: 'Clears stored data associated with the current workspace',
+				label: t('git.workspace', 'Workspace Storage...'),
+				detail: t('git.clearsWorkspaceData', 'Clears stored data associated with the current workspace'),
 				item: 'workspace',
 			},
 			createQuickPickSeparator(),
 			{
-				label: 'Everything...',
-				description: ' — \u00a0be very careful with this!',
-				detail: 'Clears ALL locally stored data; ALL GitLens state will be LOST',
+				label: t('git.everything', 'Everything...'),
+				description: t('git.beVeryCareful', ' —  be very careful with this!'),
+				detail: t('git.clearsAllStoredData', 'Clears ALL locally stored data; ALL GitLens state will be LOST'),
 				item: 'all',
 			},
 		];
@@ -91,18 +92,18 @@ export class ResetCommand extends GlCommandBase {
 			items.push(
 				createQuickPickSeparator('DEBUG'),
 				{
-					label: 'Reset Subscription...',
-					detail: 'Resets the stored subscription',
+					label: `${t('git.resetSubscription', 'Reset Subscription')}...`,
+					detail: t('git.resetsStoredSubscription', 'Resets the stored subscription'),
 					item: 'subscription',
 				},
 				{
-					label: 'Reset Feature Previews...',
-					detail: 'Resets the stored state for feature previews',
+					label: `${t('git.resetFeaturePreviews', 'Reset Feature Previews')}...`,
+					detail: t('git.resetsStoredStateForPreviews', 'Resets the stored state for feature previews'),
 					item: 'previews',
 				},
 				{
-					label: 'Promo Opt-Ins...',
-					detail: 'Clears any locally stored promo opt-ins',
+					label: `${t('git.resetPromoOptIns', 'Promo Opt-Ins')}...`,
+					detail: t('git.clearsStoredPromoOptIns', 'Clears any locally stored promo opt-ins'),
 					item: 'promoOptIns',
 				},
 			);
@@ -110,68 +111,68 @@ export class ResetCommand extends GlCommandBase {
 
 		// create a quick pick with options to clear all the different resets that GitLens supports
 		const pick = await window.showQuickPick<ResetQuickPickItem>(items, {
-			title: 'Reset Stored Data',
-			placeHolder: 'Choose which data to reset, will be prompted to confirm',
+			title: t('git.resetStoredData', 'Reset Stored Data'),
+			placeHolder: t('git.chooseDataToReset', 'Choose which data to reset, will be prompted to confirm'),
 		});
 
 		if (pick?.item == null) return;
 
-		const confirm: MessageItem = { title: 'Reset' };
-		const cancel: MessageItem = { title: 'Cancel', isCloseAffordance: true };
+		const confirm: MessageItem = { title: t('git.reset', 'Reset') };
+		const cancel: MessageItem = { title: t('git.cancel', 'Cancel'), isCloseAffordance: true };
 
 		let confirmationMessage: string | undefined;
 		switch (pick?.item) {
 			case 'all':
-				confirmationMessage = 'Are you sure you want to reset EVERYTHING?';
-				confirm.title = 'Reset Everything';
+				confirmationMessage = t('git.areYouSureResetEverything', 'Are you sure you want to reset EVERYTHING?');
+				confirm.title = t('git.resetEverything', 'Reset Everything');
 				break;
 			case 'ai':
-				confirmationMessage = 'Are you sure you want to reset all of the stored AI keys?';
-				confirm.title = 'Reset AI Keys';
+				confirmationMessage = t('git.areYouSureResetAIKeys', 'Are you sure you want to reset all of the stored AI keys?');
+				confirm.title = t('git.resetAIKeys', 'Reset AI Keys');
 				break;
 			case 'ai:confirmations':
-				confirmationMessage = 'Are you sure you want to reset all AI confirmations?';
-				confirm.title = 'Reset AI Confirmations';
+				confirmationMessage = t('git.areYouSureResetAIConfirmations', 'Are you sure you want to reset all AI confirmations?');
+				confirm.title = t('git.resetAIConfirmations', 'Reset AI Confirmations');
 				break;
 			case 'avatars':
-				confirmationMessage = 'Are you sure you want to reset the avatar cache?';
-				confirm.title = 'Reset Avatars';
+				confirmationMessage = t('git.areYouSureResetAvatars', 'Are you sure you want to reset the avatar cache?');
+				confirm.title = t('git.resetAvatars', 'Reset Avatars');
 				break;
 			case 'banners':
-				confirmationMessage = 'Are you sure you want to reset all dismissed banners/notices?';
-				confirm.title = 'Reset Banners';
+				confirmationMessage = t('git.areYouSureResetBanners', 'Are you sure you want to reset all dismissed banners/notices?');
+				confirm.title = t('git.resetBanners', 'Reset Banners');
 				break;
 			case 'integrations':
-				confirmationMessage = 'Are you sure you want to reset all of the stored integrations?';
-				confirm.title = 'Reset Integrations';
+				confirmationMessage = t('git.areYouSureResetIntegrations', 'Are you sure you want to reset all of the stored integrations?');
+				confirm.title = t('git.resetIntegrations', 'Reset Integrations');
 				break;
 			case 'previews':
-				confirmationMessage = 'Are you sure you want to reset the stored state for feature previews?';
-				confirm.title = 'Reset Feature Previews';
+				confirmationMessage = t('git.areYouSureResetFeaturePreviews', 'Are you sure you want to reset the stored state for feature previews?');
+				confirm.title = t('git.resetFeaturePreviews', 'Reset Feature Previews');
 				break;
 			case 'promoOptIns':
-				confirmationMessage = 'Are you sure you want to reset all of the locally stored promo opt-ins?';
-				confirm.title = 'Reset Promo Opt-Ins';
+				confirmationMessage = t('git.areYouSureResetPromoOptIns', 'Are you sure you want to reset all of the locally stored promo opt-ins?');
+				confirm.title = t('git.resetPromoOptIns', 'Promo Opt-Ins');
 				break;
 			case 'repositoryAccess':
-				confirmationMessage = 'Are you sure you want to reset the repository access cache?';
-				confirm.title = 'Reset Repository Access';
+				confirmationMessage = t('git.areYouSureResetRepositoryAccess', 'Are you sure you want to reset the stored repository access cache?');
+				confirm.title = t('git.resetRepositoryAccess', 'Reset Repository Access');
 				break;
 			case 'subscription':
-				confirmationMessage = 'Are you sure you want to reset the stored subscription?';
-				confirm.title = 'Reset Subscription';
+				confirmationMessage = t('git.areYouSureResetSubscription', 'Are you sure you want to reset the stored subscription?');
+				confirm.title = t('git.resetSubscription', 'Reset Subscription');
 				break;
 			case 'suppressedWarnings':
-				confirmationMessage = 'Are you sure you want to reset all of the suppressed warnings?';
-				confirm.title = 'Reset Suppressed Warnings';
+				confirmationMessage = t('git.areYouSureResetSuppressedWarnings', 'Are you sure you want to reset all suppressed warnings?');
+				confirm.title = t('git.resetSuppressedWarnings', 'Reset Suppressed Warnings');
 				break;
 			case 'usageTracking':
-				confirmationMessage = 'Are you sure you want to reset all of the usage tracking?';
-				confirm.title = 'Reset Usage Tracking';
+				confirmationMessage = t('git.areYouSureResetUsageTracking', 'Are you sure you want to reset all locally tracked usage?');
+				confirm.title = t('git.resetUsageTracking', 'Reset Usage Tracking');
 				break;
 			case 'workspace':
-				confirmationMessage = 'Are you sure you want to reset the stored data for the current workspace?';
-				confirm.title = 'Reset Workspace Storage';
+				confirmationMessage = t('git.areYouSureResetWorkspaceStorage', 'Are you sure you want to reset the stored workspace data?');
+				confirm.title = t('git.resetWorkspaceStorage', 'Reset Workspace Storage');
 				break;
 			default: {
 				const _exhaustiveCheck: never = pick.item;

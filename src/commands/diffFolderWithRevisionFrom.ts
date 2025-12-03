@@ -10,6 +10,7 @@ import { showReferencePicker2 } from '../quickpicks/referencePicker';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
 import { isFolderUri } from '../system/-webview/path';
+import { t, tf } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { pad } from '../system/string';
 import { ActiveEditorCommand } from './commandBase';
@@ -43,7 +44,7 @@ export class DiffFolderWithRevisionFromCommand extends ActiveEditorCommand {
 					this.container,
 					uri,
 					editor,
-					'Open Folder Changes with Branch or Tag',
+					t('git.openFolderChangesWithBranchOrTag', 'Open Folder Changes with Branch or Tag'),
 				)
 			)?.path;
 			if (!repoPath) return;
@@ -57,8 +58,8 @@ export class DiffFolderWithRevisionFromCommand extends ActiveEditorCommand {
 				} else {
 					const result = await showReferencePicker2(
 						repoPath,
-						`Open Folder Changes with Branch or Tag${pad(GlyphChars.Dot, 2, 2)}${relativePath}`,
-						'Choose a reference (branch, tag, etc) to compare',
+						`${t('git.openFolderChangesWithBranchOrTag', 'Open Folder Changes with Branch or Tag')}${pad(GlyphChars.Dot, 2, 2)}${relativePath}`,
+						t('git.chooseReferenceToCompareFolder', 'Choose a reference (branch, tag, etc) to compare'),
 						{
 							allowedAdditionalInput: { rev: true },
 							include: ['branches', 'tags', 'workingTree', 'HEAD'],
@@ -74,10 +75,10 @@ export class DiffFolderWithRevisionFromCommand extends ActiveEditorCommand {
 			if (!args.lhs) {
 				const result = await showReferencePicker2(
 					repoPath,
-					`Open Folder Changes with Branch or Tag${pad(GlyphChars.Dot, 2, 2)}${relativePath}${
+					`${t('git.openFolderChangesWithBranchOrTag', 'Open Folder Changes with Branch or Tag')}${pad(GlyphChars.Dot, 2, 2)}${relativePath}${
 						args.rhs ? ` at ${shortenRevision(args.rhs)}` : ''
 					}`,
-					'Choose a reference (branch, tag, etc) to compare with',
+					t('git.chooseReferenceToCompare', 'Choose a reference (branch, tag, etc) to compare with'),
 					{
 						allowedAdditionalInput: { rev: true },
 						include:
@@ -100,7 +101,7 @@ export class DiffFolderWithRevisionFromCommand extends ActiveEditorCommand {
 			void openFolderCompare(this.container, uri, { repoPath: repoPath, lhs: args.lhs, rhs: args.rhs });
 		} catch (ex) {
 			Logger.error(ex, 'DiffFolderWithRevisionFromCommand');
-			void showGenericErrorMessage('Unable to open comparison');
+			void showGenericErrorMessage(t('git.unableToOpenComparison', 'Unable to open comparison'));
 		}
 	}
 }

@@ -1,5 +1,6 @@
 import { ThemeIcon } from 'vscode';
 import type { Container } from '../container';
+import { t } from '../system/i18n';
 import type { GitBranch } from '../git/models/branch';
 import type { Repository } from '../git/models/repository';
 import type { ViewsWithRepositoryFolders } from '../views/viewBase';
@@ -37,9 +38,15 @@ export interface ChangeBranchMergeTargetCommandArgs {
 
 export class ChangeBranchMergeTargetCommand extends QuickCommand {
 	constructor(container: Container, args?: ChangeBranchMergeTargetCommandArgs) {
-		super(container, 'changeBranchMergeTarget', 'changeBranchMergeTarget', 'Change Merge Target', {
-			description: 'Change Merge Target for a branch',
-		});
+		super(
+			container,
+			'changeBranchMergeTarget',
+			'changeBranchMergeTarget',
+			t('branch.changeMergeTarget', 'Change Merge Target'),
+			{
+				description: t('branch.changeMergeTargetForBranch', 'Change Merge Target for a branch'),
+			},
+		);
 		let counter = 0;
 		if (args?.state?.repo) {
 			counter++;
@@ -73,7 +80,7 @@ export class ChangeBranchMergeTargetCommand extends QuickCommand {
 			if (state.counter < 2 || !state.branch) {
 				const branches = yield* pickBranchStep(state, context, {
 					picked: state.branch,
-					placeholder: 'Pick a branch to edit',
+					placeholder: t('branch.pickBranchToEdit', 'Pick a branch to edit'),
 					filter: (branch: GitBranch) => !branch.remote,
 				});
 				if (branches === StepResultBreak) continue;
@@ -91,14 +98,17 @@ export class ChangeBranchMergeTargetCommand extends QuickCommand {
 
 			const result = yield* pickOrResetBranchStep(state, context, {
 				picked: state.mergeBranch,
-				placeholder: 'Pick a merge target branch',
+				placeholder: t('branch.pickMergeTargetBranch', 'Pick a merge target branch'),
 				filter: (branch: GitBranch) => branch.remote && branch.name !== state.branch,
 				reset:
 					userMergeTarget != null && detectedMergeTarget !== userMergeTarget
 						? {
-								label: 'Reset Merge Target',
-								detail: 'Reset the merge target branch to be automatically detected',
-								button: { icon: new ThemeIcon('discard'), tooltip: 'Reset Merge Target' },
+								label: t('branch.resetMergeTarget', 'Reset Merge Target'),
+								detail: t('branch.resetMergeTargetDesc', 'Reset the merge target branch to be automatically detected'),
+								button: {
+									icon: new ThemeIcon('discard'),
+									tooltip: t('branch.resetMergeTarget', 'Reset Merge Target'),
+								},
 							}
 						: undefined,
 			});

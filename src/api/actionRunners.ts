@@ -8,6 +8,7 @@ import { configuration } from '../system/-webview/configuration';
 import { setContext } from '../system/-webview/context';
 import { getQuickPickIgnoreFocusOut } from '../system/-webview/vscode';
 import { getScopedCounter } from '../system/counter';
+import { t, tf } from '../system/i18n';
 import { sortCompare } from '../system/string';
 import type { Action, ActionContext, ActionRunner } from './gitlens';
 
@@ -234,7 +235,11 @@ export class ActionRunners implements Disposable {
 	): Disposable {
 		return this.register(
 			action,
-			{ ...runner, partnerId: partnerId, name: `${runner.name} (Not Installed)` },
+			{
+				...runner,
+				partnerId: partnerId,
+				name: tf('pullRequest.notInstalled', { name: runner.name }, `${runner.name} (Not Installed)`),
+			},
 			ActionRunnerType.BuiltInPartnerInstaller,
 		);
 	}
@@ -277,24 +282,26 @@ export class ActionRunners implements Disposable {
 							}),
 						);
 
-						let title;
-						let placeholder;
-						switch (context.type) {
-							case 'createPullRequest':
-								title = 'Create Pull Request';
-								placeholder = 'Choose how to create a pull request';
-								break;
-							case 'openPullRequest':
-								title = 'Open Pull Request';
-								placeholder = 'Choose how to open the pull request';
-								break;
-							case 'hover.commands':
-								title = 'Need Help or Want to Collaborate?';
-								placeholder = 'Choose what you would like to do';
-								break;
-							default:
-								debugger;
-								break;
+						const title: string =
+							context.type === 'createPullRequest'
+								? t('pullRequest.createPullRequest', 'Create Pull Request')
+								: context.type === 'openPullRequest'
+									? t('pullRequest.openPullRequest', 'Open Pull Request')
+									: context.type === 'hover.commands'
+										? t('pullRequest.needHelpOrCollaborate', 'Need Help or Want to Collaborate?')
+										: '';
+
+						const placeholder: string =
+							context.type === 'createPullRequest'
+								? t('pullRequest.chooseHowToCreatePullRequest', 'Choose how to create a pull request')
+								: context.type === 'openPullRequest'
+									? t('pullRequest.chooseHowToOpenPullRequest', 'Choose how to open the pull request')
+									: context.type === 'hover.commands'
+										? t('pullRequest.chooseWhatToDo', 'Choose what you would like to do')
+										: '';
+
+						if (title === '' || placeholder === '') {
+							debugger;
 						}
 
 						quickpick.title = title;

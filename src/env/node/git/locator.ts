@@ -1,3 +1,4 @@
+import { t, tf } from '../../../system/i18n';
 import { join as joinPaths } from 'path';
 import * as process from 'process';
 import { GlyphChars } from '../../../constants';
@@ -7,7 +8,7 @@ import { findExecutable, run } from './shell';
 
 export class UnableToFindGitError extends Error {
 	constructor(public readonly original?: Error) {
-		super('Unable to find git');
+		super(t('git.unableToFindGit', 'Unable to find git'));
 
 		Error.captureStackTrace?.(this, new.target);
 	}
@@ -15,7 +16,7 @@ export class UnableToFindGitError extends Error {
 
 export class InvalidGitConfigError extends Error {
 	constructor(public readonly original: Error) {
-		super('Invalid Git configuration');
+		super(t('git.invalidGitConfiguration', 'Invalid Git configuration'));
 
 		Error.captureStackTrace?.(this, new.target);
 	}
@@ -33,7 +34,7 @@ async function findSpecificGit(path: string): Promise<GitLocation> {
 	try {
 		version = await run(path, ['--version'], 'utf8');
 	} catch (ex) {
-		sw?.stop({ message: ` ${GlyphChars.Dot} Unable to find git: ${ex}` });
+		sw?.stop({ message: ` ${GlyphChars.Dot} ${tf('git.unableToFindGitWithError', { error: String(ex) }, `Unable to find git: ${ex}`)}` });
 
 		if (/bad config/i.test(ex.message)) throw new InvalidGitConfigError(ex);
 		throw ex;
@@ -61,7 +62,7 @@ async function findSpecificGit(path: string): Promise<GitLocation> {
 		.replace(/^git version /, '')
 		.trim();
 
-	sw?.stop({ message: ` ${GlyphChars.Dot} Found ${parsed} in ${path}; ${version}` });
+	sw?.stop({ message: ` ${GlyphChars.Dot} ${tf('git.foundGitVersion', { version: parsed, path: path, fullVersion: version }, `Found ${parsed} in ${path}; ${version}`)}` });
 
 	return {
 		path: path,

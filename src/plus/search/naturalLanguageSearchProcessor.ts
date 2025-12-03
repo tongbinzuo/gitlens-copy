@@ -1,3 +1,4 @@
+import { t } from '../../system/i18n';
 import type { CancellationToken } from 'vscode';
 import type { SearchQuery } from '../../constants.search';
 import type { Source } from '../../constants.telemetry';
@@ -37,7 +38,7 @@ export class NaturalLanguageSearchProcessor {
 			if (!result?.result) {
 				return {
 					...searchQuery,
-					naturalLanguage: { query: searchQuery.query, error: 'Empty response returned' },
+					naturalLanguage: { query: searchQuery.query, error: t('search.emptyResponseReturned', 'Empty response returned') },
 				};
 			}
 

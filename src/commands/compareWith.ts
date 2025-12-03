@@ -3,6 +3,7 @@ import type { Container } from '../container';
 import { showGenericErrorMessage } from '../messages';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
+import { t, tf } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -49,19 +50,19 @@ export class CompareWithCommand extends ActiveEditorCommand {
 		args = { ...args };
 
 		try {
-			let title;
+			let title: string;
 			switch (args.ref1) {
 				case null:
-					title = 'Compare';
+					title = t('quickpick.compare', 'Compare');
 					break;
 				case '':
-					title = 'Compare Working Tree with';
+					title = t('compare.compareWorkingTreeWith', 'Compare Working Tree with');
 					break;
 				case 'HEAD':
-					title = 'Compare HEAD with';
+					title = t('compare.compareHeadWith', 'Compare HEAD with');
 					break;
 				default:
-					title = `Compare ${args.ref1} with`;
+					title = tf('compare.compareRefWith', { ref: args.ref1 }, `Compare ${args.ref1} with`);
 					break;
 			}
 
@@ -75,7 +76,7 @@ export class CompareWithCommand extends ActiveEditorCommand {
 			}
 		} catch (ex) {
 			Logger.error(ex, 'CompareWithCommmand');
-			void showGenericErrorMessage('Unable to open comparison');
+			void showGenericErrorMessage(t('git.unableToOpenComparison', 'Unable to open comparison'));
 		}
 	}
 }

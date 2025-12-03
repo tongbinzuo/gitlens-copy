@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { CancellationToken, ConfigurationChangeEvent, Disposable } from 'vscode';
 import { ProgressLocation, TreeItem, TreeItemCollapsibleState, window } from 'vscode';
 import type { TagsViewConfig, ViewBranchesLayout, ViewFilesLayout } from '../config';
@@ -47,7 +48,7 @@ export class TagsViewNode extends RepositoriesSubscribeableNode<TagsView, TagsRe
 
 			const repositories = await this.view.getFilteredRepositories();
 			if (!repositories.length) {
-				this.view.message = 'No tags could be found.';
+				this.view.message = t('views.noTagsFound', 'No tags could be found.');
 				return [];
 			}
 
@@ -61,7 +62,7 @@ export class TagsViewNode extends RepositoriesSubscribeableNode<TagsView, TagsRe
 
 			const tags = await child.repo.git.tags.getTags();
 			if (!tags.values.length) {
-				this.view.message = 'No tags could be found.';
+				this.view.message = t('views.noTagsFound', 'No tags could be found.');
 				void child.ensureSubscription();
 
 				return [];
@@ -76,7 +77,7 @@ export class TagsViewNode extends RepositoriesSubscribeableNode<TagsView, TagsRe
 	}
 
 	getTreeItem(): TreeItem {
-		const item = new TreeItem('Tags', TreeItemCollapsibleState.Expanded);
+		const item = new TreeItem(t('views.tags', 'Tags'), TreeItemCollapsibleState.Expanded);
 		return item;
 	}
 }

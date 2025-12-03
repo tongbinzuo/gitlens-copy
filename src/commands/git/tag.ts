@@ -13,6 +13,7 @@ import { showGitErrorMessage } from '../../messages';
 import type { QuickPickItemOfT } from '../../quickpicks/items/common';
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags';
+import { t } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import { pluralize } from '../../system/string';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
@@ -92,7 +93,7 @@ export class TagGitCommand extends QuickCommand<State> {
 
 	constructor(container: Container, args?: TagGitCommandArgs) {
 		super(container, 'tag', 'tag', 'Tag', {
-			description: 'create, or delete tags',
+			description: t('git.tagDescription', 'create, or delete tags'),
 		});
 
 		let counter = 0;
@@ -224,13 +225,13 @@ export class TagGitCommand extends QuickCommand<State> {
 			items: [
 				{
 					label: 'create',
-					description: 'creates a new tag',
+					description: t('git.createsNewTag', 'creates a new tag'),
 					picked: state.subcommand === 'create',
 					item: 'create',
 				},
 				{
 					label: 'delete',
-					description: 'deletes the specified tags',
+					description: t('git.deletesSpecifiedTags', 'deletes the specified tags'),
 					picked: state.subcommand === 'delete',
 					item: 'delete',
 				},

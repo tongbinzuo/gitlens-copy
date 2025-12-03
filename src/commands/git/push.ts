@@ -10,6 +10,7 @@ import { createFlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { configuration } from '../../system/-webview/configuration';
 import { isStringArray } from '../../system/array';
 import { fromNow } from '../../system/date';
+import { t, tf } from '../../system/i18n';
 import { pad, pluralize } from '../../system/string';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type {
@@ -49,7 +50,7 @@ type PushStepState<T extends State = State> = ExcludeSome<StepState<T>, 'repos',
 export class PushGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: PushGitCommandArgs) {
 		super(container, 'push', 'push', 'Push', {
-			description: 'pushes changes from the current branch to a remote',
+			description: t('git.pushDescription', 'pushes changes from the current branch to a remote'),
 		});
 
 		let counter = 0;
@@ -165,7 +166,7 @@ export class PushGitCommand extends QuickCommand<State> {
 			step = this.createConfirmStep(appendReposToTitle(`Confirm ${context.title}`, state, context), [
 				createFlagsQuickPickItem<Flags>(state.flags, [], {
 					label: this.title,
-					detail: `Will push ${state.repos.length} repos`,
+					detail: tf('git.willPushRepos', { count: state.repos.length }, `Will push ${state.repos.length} repos`),
 				}),
 				createFlagsQuickPickItem<Flags>(state.flags, ['--force'], {
 					label: `Force ${this.title}${
@@ -190,10 +191,10 @@ export class PushGitCommand extends QuickCommand<State> {
 						appendReposToTitle(context.title, state, context),
 						[],
 						createDirectiveQuickPickItem(Directive.Cancel, true, {
-							label: 'OK',
-							detail: 'Cannot push a remote branch',
+							label: t('common.ok', 'OK'),
+							detail: t('git.cannotPushRemoteBranch', 'Cannot push a remote branch'),
 						}),
-						{ placeholder: 'Cannot push a remote branch' },
+						{ placeholder: t('git.cannotPushRemoteBranch', 'Cannot push a remote branch') },
 					);
 				} else {
 					const branch = await repo.git.branches.getBranch(state.reference.name);
@@ -205,8 +206,16 @@ export class PushGitCommand extends QuickCommand<State> {
 									state.flags,
 									['--set-upstream', remote.name, branch.name],
 									{
-										label: `Publish ${branch.name} to ${remote.name}`,
-										detail: `Will publish ${getReferenceLabel(branch)} to ${remote.name}`,
+										label: tf(
+											'git.publishBranchToRemote',
+											{ branchName: branch.name, remoteName: remote.name },
+											`Publish ${branch.name} to ${remote.name}`,
+										),
+										detail: tf(
+											'git.willPublishBranch',
+											{ branch: getReferenceLabel(branch), remoteName: remote.name },
+											`Will publish ${getReferenceLabel(branch)} to ${remote.name}`,
+										),
 									},
 								),
 							);
@@ -214,20 +223,20 @@ export class PushGitCommand extends QuickCommand<State> {
 
 						if (items.length) {
 							step = this.createConfirmStep(
-								appendReposToTitle('Confirm Publish', state, context),
+								appendReposToTitle(t('git.confirmPublish', 'Confirm Publish'), state, context),
 								items,
 								undefined,
-								{ placeholder: 'Confirm Publish' },
+								{ placeholder: t('git.confirmPublish', 'Confirm Publish') },
 							);
 						} else {
 							step = this.createConfirmStep(
 								appendReposToTitle('Publish', state, context),
 								[],
 								createDirectiveQuickPickItem(Directive.Cancel, true, {
-									label: 'OK',
-									detail: 'No remotes found',
+									label: t('common.ok', 'OK'),
+									detail: t('git.noRemotesFound', 'No remotes found'),
 								}),
-								{ placeholder: 'Cannot publish; No remotes found' },
+								{ placeholder: t('git.cannotPublishNoRemotes', 'Cannot publish; No remotes found') },
 							);
 						}
 					} else if (branch?.upstream?.state.behind) {
@@ -267,7 +276,7 @@ export class PushGitCommand extends QuickCommand<State> {
 								}),
 							],
 							createDirectiveQuickPickItem(Directive.Cancel, true, {
-								label: `Cancel ${this.title}`,
+								label: tf('git.cancelPush', { title: this.title }, `Cancel ${this.title}`),
 								detail: `Cannot push; ${getReferenceLabel(
 									branch,
 								)} is behind ${branch.getRemoteName()} by ${pluralize(
@@ -291,10 +300,10 @@ export class PushGitCommand extends QuickCommand<State> {
 							appendReposToTitle(context.title, state, context),
 							[],
 							createDirectiveQuickPickItem(Directive.Cancel, true, {
-								label: 'OK',
-								detail: 'No commits found to push',
+								label: t('common.ok', 'OK'),
+								detail: t('git.noCommitsToPush', 'No commits found to push'),
 							}),
-							{ placeholder: 'Nothing to push; No commits found to push' },
+							{ placeholder: t('git.nothingToPush', 'Nothing to push; No commits found to push') },
 						);
 					}
 				}
@@ -328,10 +337,16 @@ export class PushGitCommand extends QuickCommand<State> {
 									state.flags,
 									['--set-upstream', remote.name, status.branch],
 									{
-										label: `Publish ${branch.name} to ${remote.name}`,
-										detail: `Will publish ${getReferenceLabel(branch)}${pushDetails} to ${
-											remote.name
-										}`,
+										label: tf(
+											'git.publishBranchToRemote',
+											{ branchName: branch.name, remoteName: remote.name },
+											`Publish ${branch.name} to ${remote.name}`,
+										),
+										detail: tf(
+											'git.willPublishBranch',
+											{ branch: getReferenceLabel(branch), remoteName: remote.name },
+											`Will publish ${getReferenceLabel(branch)}${pushDetails} to ${remote.name}`,
+										),
 									},
 								),
 							);
@@ -350,10 +365,10 @@ export class PushGitCommand extends QuickCommand<State> {
 							appendReposToTitle('Publish', state, context),
 							[],
 							createDirectiveQuickPickItem(Directive.Cancel, true, {
-								label: 'OK',
-								detail: 'No remotes found',
+								label: t('common.ok', 'OK'),
+								detail: t('git.noRemotesFound', 'No remotes found'),
 							}),
-							{ placeholder: 'Cannot publish; No remotes found' },
+							{ placeholder: t('git.cannotPublishNoRemotes', 'Cannot publish; No remotes found') },
 						);
 					} else {
 						step = this.createConfirmStep(
@@ -401,7 +416,7 @@ export class PushGitCommand extends QuickCommand<State> {
 								: [
 										createFlagsQuickPickItem<Flags>(state.flags, [], {
 											label: this.title,
-											detail: `Will push${pushDetails}`,
+											detail: tf('git.willPush', { pushDetails: pushDetails }, `Will push${pushDetails}`),
 										}),
 									]),
 							createFlagsQuickPickItem<Flags>(state.flags, ['--force'], {

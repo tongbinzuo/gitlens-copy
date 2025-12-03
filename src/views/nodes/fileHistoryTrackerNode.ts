@@ -11,6 +11,7 @@ import { isFolderUri } from '../../system/-webview/path';
 import { isVirtualUri } from '../../system/-webview/vscode/uris';
 import { gate } from '../../system/decorators/gate';
 import { debug, log } from '../../system/decorators/log';
+import { t } from '../../system/i18n';
 import { weakEvent } from '../../system/event';
 import type { Deferrable } from '../../system/function/debounce';
 import { debounce } from '../../system/function/debounce';
@@ -67,7 +68,10 @@ export class FileHistoryTrackerNode extends SubscribeableViewNode<'file-history-
 			if (!this.hasUri) {
 				this.view.description = this.view.grouped ? this.view.groupedLabel : undefined;
 
-				this.view.message = 'There are no editors open that can provide file history information.';
+				this.view.message = t(
+					'views.noEditorsForFileHistory',
+					'There are no editors open that can provide file history information.',
+				);
 				this.children = undefined;
 				return [];
 			}
@@ -81,10 +85,10 @@ export class FileHistoryTrackerNode extends SubscribeableViewNode<'file-history-
 			const folder = await isFolderUri(this.uri);
 
 			if (this.view.grouped) {
-				this.view.groupedLabel = (folder ? 'Folder History' : 'File History').toLocaleLowerCase();
+				this.view.groupedLabel = (folder ? t('views.folderHistory', 'Folder History') : t('views.fileHistory', 'File History')).toLocaleLowerCase();
 				this.view.description = this.view.groupedLabel;
 			} else {
-				this.view.title = folder ? 'Folder History' : 'File History';
+				this.view.title = folder ? t('views.folderHistory', 'Folder History') : t('views.fileHistory', 'File History');
 			}
 
 			const svc = this.view.container.git.getRepositoryService(commitish.repoPath);
@@ -109,7 +113,7 @@ export class FileHistoryTrackerNode extends SubscribeableViewNode<'file-history-
 	}
 
 	getTreeItem(): TreeItem {
-		const item = new TreeItem('File History', TreeItemCollapsibleState.Expanded);
+		const item = new TreeItem(t('views.fileHistory', 'File History'), TreeItemCollapsibleState.Expanded);
 		item.contextValue = ContextValues.ActiveFileHistory;
 
 		return item;
@@ -161,8 +165,8 @@ export class FileHistoryTrackerNode extends SubscribeableViewNode<'file-history-
 	async changeBase(): Promise<void> {
 		const pick = await showReferencePicker(
 			this.uri.repoPath!,
-			'Change File History Base',
-			'Choose a reference to set as the new base',
+			t('views.changeFileHistoryBase', 'Change File History Base'),
+			t('views.chooseReferenceToSetAsNewBase', 'Choose a reference to set as the new base'),
 			{
 				allowedAdditionalInput: { rev: true },
 				picked: this._base,

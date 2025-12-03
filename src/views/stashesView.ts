@@ -1,3 +1,4 @@
+import { t, tf } from '../system/i18n';
 import type { CancellationToken, ConfigurationChangeEvent, Disposable } from 'vscode';
 import { ProgressLocation, TreeItem, TreeItemCollapsibleState, window } from 'vscode';
 import type { StashesViewConfig, ViewFilesLayout } from '../config';
@@ -42,7 +43,7 @@ export class StashesViewNode extends RepositoriesSubscribeableNode<StashesView, 
 
 			const repositories = await this.view.getFilteredRepositories();
 			if (!repositories.length) {
-				this.view.message = 'No stashes could be found.';
+				this.view.message = t('views.noStashesFound', 'No stashes could be found.');
 				return [];
 			}
 
@@ -56,7 +57,7 @@ export class StashesViewNode extends RepositoriesSubscribeableNode<StashesView, 
 
 			const stash = await child.repo.git.stash?.getStash();
 			if (!stash?.stashes.size) {
-				this.view.message = 'No stashes could be found.';
+				this.view.message = t('views.noStashesFound', 'No stashes could be found.');
 				void child.ensureSubscription();
 
 				return [];
@@ -71,7 +72,7 @@ export class StashesViewNode extends RepositoriesSubscribeableNode<StashesView, 
 	}
 
 	getTreeItem(): TreeItem {
-		const item = new TreeItem('Stashes', TreeItemCollapsibleState.Expanded);
+		const item = new TreeItem(t('views.stashes', 'Stashes'), TreeItemCollapsibleState.Expanded);
 		return item;
 	}
 }
@@ -184,10 +185,15 @@ export class StashesView extends ViewBase<'stashes', StashesViewNode, StashesVie
 		return window.withProgress(
 			{
 				location: ProgressLocation.Notification,
-				title: `Revealing ${getReferenceLabel(stash, {
+				title: tf('views.revealingInSideBar', {
+					label: getReferenceLabel(stash, {
+						icon: false,
+						quoted: true,
+					}),
+				}, `Revealing ${getReferenceLabel(stash, {
 					icon: false,
 					quoted: true,
-				})} in the side bar...`,
+				})} in the side bar...`),
 				cancellable: true,
 			},
 			async (_progress, token) => {

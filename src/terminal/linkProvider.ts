@@ -10,6 +10,7 @@ import type { PagedResult } from '../git/gitProvider';
 import type { GitBranch } from '../git/models/branch';
 import type { GitTag } from '../git/models/tag';
 import { getBranchNameWithoutRemote } from '../git/utils/branch.utils';
+import { t } from '../system/i18n';
 import { createReference } from '../git/utils/reference.utils';
 import { createTerminalLinkCommand } from '../system/-webview/command';
 import { configuration } from '../system/-webview/configuration';
@@ -68,7 +69,7 @@ export class GitTerminalLinkProvider implements Disposable, TerminalLinkProvider
 				const link: GitTerminalLink<GitWizardCommandArgs> = {
 					startIndex: match.index + git.length,
 					length: command.length,
-					tooltip: 'Open in Git Command Palette',
+					tooltip: t('git.openInGitCommandPalette', 'Open in Git Command Palette'),
 					command: createTerminalLinkCommand<GitWizardCommandArgs>('gitlens.gitCommands', {
 						command: command as GitWizardCommandArgs['command'],
 					}),
@@ -85,7 +86,7 @@ export class GitTerminalLinkProvider implements Disposable, TerminalLinkProvider
 				const link: GitTerminalLink<ShowQuickBranchHistoryCommandArgs> = {
 					startIndex: match.index,
 					length: ref.length,
-					tooltip: 'Show HEAD',
+					tooltip: t('git.showHEAD', 'Show HEAD'),
 					command: createTerminalLinkCommand<ShowQuickBranchHistoryCommandArgs>(
 						'gitlens.showQuickBranchHistory',
 						{
@@ -110,7 +111,7 @@ export class GitTerminalLinkProvider implements Disposable, TerminalLinkProvider
 				const link: GitTerminalLink<ShowQuickBranchHistoryCommandArgs> = {
 					startIndex: match.index,
 					length: ref.length,
-					tooltip: 'Show Branch',
+					tooltip: t('git.showBranch', 'Show Branch'),
 					command: createTerminalLinkCommand<ShowQuickBranchHistoryCommandArgs>(
 						'gitlens.showQuickBranchHistory',
 						{ repoPath: repoPath, branch: branch.name },
@@ -130,7 +131,7 @@ export class GitTerminalLinkProvider implements Disposable, TerminalLinkProvider
 				const link: GitTerminalLink<ShowQuickBranchHistoryCommandArgs> = {
 					startIndex: match.index,
 					length: ref.length,
-					tooltip: 'Show Tag',
+					tooltip: t('git.showTag', 'Show Tag'),
 					command: createTerminalLinkCommand<ShowQuickBranchHistoryCommandArgs>(
 						'gitlens.showQuickBranchHistory',
 						{ repoPath: repoPath, tag: tag.name },
@@ -165,7 +166,7 @@ export class GitTerminalLinkProvider implements Disposable, TerminalLinkProvider
 				const link: GitTerminalLink<ShowQuickCommitCommandArgs | InspectCommandArgs> = {
 					startIndex: match.index,
 					length: ref.length,
-					tooltip: 'Show Commit',
+					tooltip: t('git.showCommit', 'Show Commit'),
 					command: showDetailsView
 						? createTerminalLinkCommand<InspectCommandArgs>('gitlens.showInDetailsView', {
 								ref: createReference(ref, repoPath, { refType: 'revision' }),

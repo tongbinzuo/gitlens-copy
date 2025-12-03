@@ -7,6 +7,7 @@ import { revealStash, showStashInDetailsView } from '../git/actions/stash';
 import type { GitStashCommit } from '../git/models/commit';
 import type { GitStash } from '../git/models/stash';
 import type { KeyboardScope } from '../system/-webview/keyboard';
+import { t } from '../system/i18n';
 import { getQuickPickIgnoreFocusOut } from '../system/-webview/vscode';
 import { filter, map } from '../system/iterable';
 import { isPromise } from '../system/promise';
@@ -65,8 +66,8 @@ export async function showStashPicker(
 
 	if (!stash?.stashes.size || quickpick.items.length <= (options?.showOtherReferences?.length ?? 0)) {
 		quickpick.placeholder = !stash?.stashes.size
-			? 'No stashes found'
-			: (options?.empty ?? `No matching stashes found`);
+			? t('git.noStashesFound', 'No stashes found')
+			: (options?.empty ?? t('git.noMatchingStashesFound', 'No matching stashes found'));
 		quickpick.items = [createDirectiveQuickPickItem(Directive.Cancel)];
 	}
 

@@ -6,6 +6,7 @@ import { getRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
 import { openTextEditors } from '../system/-webview/vscode/editors';
 import { filterMap } from '../system/array';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { areUrisEqual } from '../system/uri';
 import { GlCommandBase } from './commandBase';
@@ -25,12 +26,12 @@ export class OpenOnlyChangedFilesCommand extends GlCommandBase {
 
 		try {
 			if (args.uris == null) {
-				const repo = await getRepositoryOrShowPicker(this.container, 'Open Changed & Close Unchanged Files');
+				const repo = await getRepositoryOrShowPicker(this.container, t('git.openChangedAndCloseUnchanged', 'Open Changed & Close Unchanged Files'));
 				if (repo == null) return;
 
 				const status = await repo.git.status.getStatus();
 				if (status == null) {
-					void window.showWarningMessage('Unable to open changed & close unchanged files');
+					void window.showWarningMessage(t('git.unableToOpenChangedAndCloseUnchanged', 'Unable to open changed & close unchanged files'));
 
 					return;
 				}
@@ -78,7 +79,7 @@ export class OpenOnlyChangedFilesCommand extends GlCommandBase {
 			}
 		} catch (ex) {
 			Logger.error(ex, 'OpenOnlyChangedFilesCommand');
-			void showGenericErrorMessage('Unable to open changed & close unchanged files');
+			void showGenericErrorMessage(t('git.unableToOpenChangedAndCloseUnchanged', 'Unable to open changed & close unchanged files'));
 		}
 	}
 }

@@ -13,6 +13,7 @@ import type { FileAnnotationType } from '../../config';
 import { GlyphChars } from '../../constants';
 import type { Source } from '../../constants.telemetry';
 import { Container } from '../../container';
+import { t, tf } from '../../system/i18n';
 import { showGitErrorMessage } from '../../messages';
 import { showRevisionFilesPicker } from '../../quickpicks/revisionFilesPicker';
 import { executeCommand, executeCoreGitCommand, executeEditorCommand } from '../../system/-webview/command';
@@ -450,18 +451,28 @@ export async function openFolderCompare(
 	const files = await svc.diff.getDiffStatus(comparison, undefined, { path: relativePath });
 	if (files == null) {
 		void window.showWarningMessage(
-			`No changes in '${relativePath}' between ${shortenRevision(refs.lhs, {
+			tf('git.noChangesInPathBetween', {
+				path: relativePath,
+				lhs: shortenRevision(refs.lhs, { strings: { working: t('git.workingTree', 'Working Tree') } }),
+				arrow: GlyphChars.ArrowLeftRightLong,
+				rhs: shortenRevision(refs.rhs, { strings: { working: t('git.workingTree', 'Working Tree') } }),
+			}, `No changes in '${relativePath}' between ${shortenRevision(refs.lhs, {
 				strings: { working: 'Working Tree' },
 			})} ${GlyphChars.ArrowLeftRightLong} ${shortenRevision(refs.rhs, {
 				strings: { working: 'Working Tree' },
-			})}`,
+			})}`),
 		);
 		return;
 	}
 
-	const title = `Changes in ${relativePath} between ${shortenRevision(refs.lhs, {
+	const title = tf('git.changesInPathBetween', {
+		path: relativePath,
+		lhs: shortenRevision(refs.lhs, { strings: { working: t('git.workingTree', 'Working Tree') } }),
+		arrow: GlyphChars.ArrowLeftRightLong,
+		rhs: shortenRevision(refs.rhs, { strings: { working: t('git.workingTree', 'Working Tree') } }),
+	}, `Changes in ${relativePath} between ${shortenRevision(refs.lhs, {
 		strings: { working: 'Working Tree' },
-	})} ${GlyphChars.ArrowLeftRightLong} ${shortenRevision(refs.rhs, { strings: { working: 'Working Tree' } })}`;
+	})} ${GlyphChars.ArrowLeftRightLong} ${shortenRevision(refs.rhs, { strings: { working: 'Working Tree' } })}`);
 
 	return openMultipleChanges(container, files, refs, false, { ...options, title: title });
 }
@@ -557,7 +568,7 @@ export async function openFileAtRevision(
 		editor = await getOrOpenTextEditor(uri, { throwOnError: true, ...opts });
 	} catch (ex) {
 		if (!ex?.message?.includes('Unable to resolve nonexistent file')) {
-			void window.showErrorMessage(`Unable to open '${gitUri.relativePath}' in revision '${gitUri.sha}'`);
+			void window.showErrorMessage(tf('git.unableToOpenFileInRevision', { path: gitUri.relativePath, sha: gitUri.sha }, `Unable to open '${gitUri.relativePath}' in revision '${gitUri.sha}'`));
 			return;
 		}
 
@@ -567,8 +578,8 @@ export async function openFileAtRevision(
 			{
 				ignoreFocusOut: true,
 				initialPath: gitUri.relativePath,
-				title: `Open File at Revision \u2022 Unable to open '${gitUri.relativePath}'`,
-				placeholder: 'Choose a file revision to open',
+				title: `${t('git.openFileAtRevision', 'Open File at Revision')} \u2022 ${tf('git.unableToOpenFile', { path: gitUri.relativePath }, `Unable to open '${gitUri.relativePath}'`)}`,
+				placeholder: t('git.chooseFileRevisionToOpen', 'Choose a file revision to open'),
 				keyboard: {
 					keys: ['right', 'alt+right', 'ctrl+right'],
 					onDidPressKey: async (_key, uri) => {
@@ -619,8 +630,8 @@ export async function openFiles(
 
 	if (
 		!(await confirmOpenIfNeeded(files, {
-			message: `Are you sure you want to open each of the ${files.length} files?`,
-			confirmButton: 'Open Files',
+			message: tf('git.areYouSureOpenFiles', { count: files.length }, `Are you sure you want to open each of the ${files.length} files?`),
+			confirmButton: t('git.openFiles', 'Open Files'),
 			threshold: filesOpenThreshold,
 		}))
 	) {
@@ -697,10 +708,14 @@ export async function restoreFile(
 	} catch (ex) {
 		void showGitErrorMessage(
 			ex,
-			`Unable to restore '${path}' from revision '${getReferenceLabel(revision, {
+			tf('git.unableToRestoreFromRevision', {
+				path: path,
+				ref: getReferenceLabel(revision, { icon: false, capitalize: false }),
+				error: ex.message,
+			}, `Unable to restore '${path}' from revision '${getReferenceLabel(revision, {
 				icon: false,
 				capitalize: false,
-			})}': ${ex.message}`,
+			})}': ${ex.message}`),
 		);
 	}
 }
@@ -783,8 +798,8 @@ export async function openOnlyChangedFiles(container: Container, commitOrFiles: 
 
 	if (
 		!(await confirmOpenIfNeeded(files, {
-			message: `Are you sure you want to open each of the ${files.length} files?`,
-			confirmButton: 'Open Files',
+			message: tf('git.areYouSureOpenFiles', { count: files.length }, `Are you sure you want to open each of the ${files.length} files?`),
+			confirmButton: t('git.openFiles', 'Open Files'),
 			threshold: 10,
 		}))
 	) {
@@ -803,10 +818,12 @@ export async function undoCommit(container: Container, commit: GitRevisionRefere
 
 	if (scmCommit?.hash !== commit.ref) {
 		void window.showWarningMessage(
-			`Commit ${getReferenceLabel(commit, {
+			tf('git.commitCannotBeUndone', {
+				ref: getReferenceLabel(commit, { capitalize: true, icon: false }),
+			}, `Commit ${getReferenceLabel(commit, {
 				capitalize: true,
 				icon: false,
-			})} cannot be undone, because it is no longer the most recent commit.`,
+			})} cannot be undone, because it is no longer the most recent commit.`),
 		);
 
 		return;
@@ -815,16 +832,18 @@ export async function undoCommit(container: Container, commit: GitRevisionRefere
 	// Check for uncommitted changes before prompting
 	const hasChanges = await svc.status.hasWorkingChanges();
 	if (hasChanges) {
-		const confirm = { title: 'Undo Commit' };
-		const cancel = { title: 'Cancel', isCloseAffordance: true };
+		const confirm = { title: t('git.undoCommit', 'Undo Commit') };
+		const cancel = { title: t('git.cancel', 'Cancel'), isCloseAffordance: true };
 		const result = await window.showWarningMessage(
-			`You have uncommitted changes in the working tree.\n\nDo you still want to undo ${getReferenceLabel(
+			tf('git.youHaveUncommittedChanges', {
+				ref: getReferenceLabel(commit, { capitalize: false, icon: false }),
+			}, `You have uncommitted changes in the working tree.\n\nDo you still want to undo ${getReferenceLabel(
 				commit,
 				{
 					capitalize: false,
 					icon: false,
 				},
-			)}?`,
+			)}?`),
 			{ modal: true },
 			confirm,
 			cancel,
@@ -842,8 +861,8 @@ async function confirmOpenIfNeeded(
 ): Promise<boolean> {
 	if (items.length <= options.threshold) return true;
 
-	const confirm = { title: options.confirmButton ?? 'Open' };
-	const cancel = { title: options.cancelButton ?? 'Cancel', isCloseAffordance: true };
+	const confirm = { title: options.confirmButton ?? t('git.open', 'Open') };
+	const cancel = { title: options.cancelButton ?? t('git.cancel', 'Cancel'), isCloseAffordance: true };
 	const result = await window.showWarningMessage(options.message, { modal: true }, confirm, cancel);
 	return result === confirm;
 }

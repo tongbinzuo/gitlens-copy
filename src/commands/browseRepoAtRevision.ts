@@ -3,6 +3,7 @@ import type { Container } from '../container';
 import { GitUri } from '../git/gitUri';
 import { showGenericErrorMessage } from '../messages';
 import { command, executeCoreCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { openWorkspace } from '../system/-webview/vscode/workspaces';
 import { Logger } from '../system/logger';
 import { basename } from '../system/path';
@@ -74,7 +75,9 @@ export class BrowseRepoAtRevisionCommand extends ActiveEditorCommand {
 			}
 		} catch (ex) {
 			Logger.error(ex, 'BrowseRepoAtRevisionCommand');
-			void showGenericErrorMessage('Unable to open the repository at the specified revision');
+			void showGenericErrorMessage(
+				t('git.unableToOpenRepositoryAtRevision', 'Unable to open the repository at the specified revision'),
+			);
 		}
 	}
 }

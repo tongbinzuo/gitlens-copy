@@ -3104,11 +3104,23 @@ export class GraphWebviewProvider implements WebviewProvider<State, State, Graph
 				} catch {}
 			});
 		} else {
-			data = await dataPromise;
-			this.setGraph(data);
+			try {
+				data = await dataPromise;
+				this.setGraph(data);
 
-			if (selectedId !== data.id) {
-				this.setSelectedRows(data.id);
+				if (selectedId !== data.id) {
+					selectionChanged = true;
+					this.setSelectedRows(data.id);
+				}
+
+				void this.notifyDidChangeRefsVisibility();
+				void this.notifyDidChangeRows(selectionChanged);
+			} catch (ex) {
+				if (isCancellationError(ex)) throw ex;
+				// Set empty graph on error to prevent showing stale data
+				this.setGraph(undefined);
+				// Re-throw to let caller handle the error
+				throw ex;
 			}
 		}
 

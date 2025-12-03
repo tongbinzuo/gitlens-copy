@@ -4,6 +4,7 @@ import type {
 	AuthenticationSession,
 	Event,
 } from 'vscode';
+import { t, tf } from '../../system/i18n';
 import { Disposable, EventEmitter, window } from 'vscode';
 import { uuid } from '@env/crypto';
 import type { TrackingContext } from '../../constants.telemetry';
@@ -120,9 +121,11 @@ export class AccountAuthenticationProvider implements AuthenticationProvider, Di
 
 			Logger.error(ex, scope);
 			void window.showErrorMessage(
-				`Unable to sign in to GitKraken: ${
+				tf('gk.unableToSignInToGitKraken', {
+					error: ex instanceof CancellationError ? t('gk.requestTimedOut', 'request timed out') : String(ex),
+				}, `Unable to sign in to GitKraken: ${
 					ex instanceof CancellationError ? 'request timed out' : ex
-				}. Please try again. If this issue persists, please contact support.`,
+				}. Please try again. If this issue persists, please contact support.`),
 			);
 			throw ex;
 		}
@@ -163,7 +166,7 @@ export class AccountAuthenticationProvider implements AuthenticationProvider, Di
 			this._onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
 		} catch (ex) {
 			Logger.error(ex, scope);
-			void window.showErrorMessage(`Unable to sign out of GitKraken: ${ex}`);
+			void window.showErrorMessage(tf('gk.unableToSignOutOfGitKraken', { error: String(ex) }, `Unable to sign out of GitKraken: ${ex}`));
 			throw ex;
 		}
 	}
@@ -199,7 +202,7 @@ export class AccountAuthenticationProvider implements AuthenticationProvider, Di
 			this._onDidChangeSessions.fire({ added: [], removed: removed, changed: [] });
 		} catch (ex) {
 			Logger.error(ex, scope);
-			void window.showErrorMessage(`Unable to sign out of GitKraken: ${ex}`);
+			void window.showErrorMessage(tf('gk.unableToSignOutOfGitKraken', { error: String(ex) }, `Unable to sign out of GitKraken: ${ex}`));
 			throw ex;
 		}
 	}

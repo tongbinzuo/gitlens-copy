@@ -12,6 +12,7 @@ import {
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command, executeCommand } from '../system/-webview/command';
 import { createMarkdownCommandLink } from '../system/commands';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -74,7 +75,7 @@ export class OpenCommitOnRemoteCommand extends ActiveEditorCommand {
 				this.container,
 				gitUri,
 				editor,
-				args?.clipboard ? 'Copy Remote Commit URL' : 'Open Commit On Remote',
+				args?.clipboard ? t('git.copyRemoteCommitUrl', 'Copy Remote Commit URL') : t('git.openCommitOnRemote', 'Open Commit On Remote'),
 			)
 		)?.path;
 		if (!repoPath) return;
@@ -94,8 +95,8 @@ export class OpenCommitOnRemoteCommand extends ActiveEditorCommand {
 				if (blame == null) {
 					void showFileNotUnderSourceControlWarningMessage(
 						args?.clipboard
-							? 'Unable to copy the commit SHA'
-							: 'Unable to open the commit on the remote provider',
+							? t('git.unableToCopyCommitSha', 'Unable to copy the commit SHA')
+							: t('git.unableToOpenCommitOnRemote', 'Unable to open the commit on the remote provider'),
 					);
 
 					return;
@@ -110,8 +111,8 @@ export class OpenCommitOnRemoteCommand extends ActiveEditorCommand {
 			if (args.sha == null || args.sha === deletedOrMissing || isUncommitted(args.sha)) {
 				void showCommitNotFoundWarningMessage(
 					args?.clipboard
-						? 'Unable to copy the commit SHA'
-						: 'Unable to open the commit on the remote provider',
+						? t('git.unableToCopyCommitSha', 'Unable to copy the commit SHA')
+						: t('git.unableToOpenCommitOnRemote', 'Unable to open the commit on the remote provider'),
 				);
 
 				return;
@@ -127,7 +128,7 @@ export class OpenCommitOnRemoteCommand extends ActiveEditorCommand {
 			}));
 		} catch (ex) {
 			Logger.error(ex, 'OpenCommitOnRemoteCommand');
-			void showGenericErrorMessage('Unable to open commit on remote provider');
+			void showGenericErrorMessage(t('git.unableToOpenCommitOnRemote', 'Unable to open the commit on the remote provider'));
 		}
 	}
 }

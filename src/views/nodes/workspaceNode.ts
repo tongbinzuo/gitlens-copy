@@ -4,6 +4,7 @@ import { GitUri } from '../../git/gitUri';
 import type { CloudWorkspace } from '../../plus/workspaces/models/cloudWorkspace';
 import type { LocalWorkspace } from '../../plus/workspaces/models/localWorkspace';
 import { createCommand } from '../../system/-webview/command';
+import { t, tf } from '../../system/i18n';
 import { debug } from '../../system/decorators/log';
 import { weakEvent } from '../../system/event';
 import { createViewDecorationUri } from '../viewDecorationProvider';
@@ -54,10 +55,10 @@ export class WorkspaceNode extends SubscribeableViewNode<
 							this,
 							createCommand<[WorkspaceNode]>(
 								'gitlens.views.workspaces.addRepos',
-								'Add Repositories...',
+								t('workspaces.addRepositories'),
 								this,
 							),
-							'No repositories',
+							t('workspaces.noRepositories'),
 						),
 					);
 
@@ -86,7 +87,7 @@ export class WorkspaceNode extends SubscribeableViewNode<
 				}
 			} catch (_ex) {
 				this.children = undefined;
-				return [new MessageNode(this.view, this, 'Failed to load repositories')];
+				return [new MessageNode(this.view, this, t('workspaces.failedToLoadRepositories'))];
 			}
 
 			this.children = children;
@@ -110,7 +111,7 @@ export class WorkspaceNode extends SubscribeableViewNode<
 		const descriptionItems = [];
 		if (this.workspace.current) {
 			contextValue += '+current';
-			descriptionItems.push('current');
+			descriptionItems.push(t('workspaces.current'));
 			item.resourceUri = createViewDecorationUri('workspace', { current: true });
 		}
 		if (this.workspace.localPath != null) {
@@ -124,12 +125,19 @@ export class WorkspaceNode extends SubscribeableViewNode<
 		item.id = this.id;
 		item.contextValue = contextValue;
 		item.iconPath = new ThemeIcon(this.workspace.type === 'cloud' ? 'cloud' : 'folder');
-		item.tooltip = `${this.workspace.name}\n${
-			cloud ? `Cloud Workspace ${this.workspace.shared ? '(Shared)' : ''}` : 'Local Workspace'
-		}${cloud && this.workspace.provider != null ? `\nProvider: ${this.workspace.provider}` : ''}`;
+
+		let tooltip = `${this.workspace.name}\n${
+			cloud
+				? `${t('workspaces.cloudWorkspace')}${this.workspace.shared ? ` (${t('workspaces.shared')})` : ''}`
+				: t('workspaces.localWorkspace')
+		}`;
+		if (cloud && this.workspace.provider != null) {
+			tooltip += `\n${tf('workspaces.provider', { provider: this.workspace.provider })}`;
+		}
+		item.tooltip = tooltip;
 
 		if (cloud && this.workspace.organizationId != null) {
-			descriptionItems.push('shared');
+			descriptionItems.push(t('workspaces.shared'));
 		}
 
 		item.description = descriptionItems.join(', ');

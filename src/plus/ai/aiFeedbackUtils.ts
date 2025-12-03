@@ -1,3 +1,4 @@
+import { t } from '../../system/i18n';
 import type { QuickPickItem } from 'vscode';
 import { window } from 'vscode';
 import type { AIFeedbackEvent, AIFeedbackUnhelpfulReasons, Source } from '../../constants.telemetry';
@@ -15,12 +16,12 @@ interface QuickPickItemOfT<T> extends QuickPickItem {
 }
 
 const negativeReasonsMap = new Map<AIFeedbackUnhelpfulReasons, string>([
-	['suggestionInaccurate', 'Inaccurate or incorrect'],
-	['notRelevant', 'Not relevant'],
-	['missedImportantContext', 'Missed important context'],
-	['unclearOrPoorlyFormatted', 'Unclear or poorly formatted'],
-	['genericOrRepetitive', 'Too generic or not detailed enough'],
-	['other', 'Other'],
+	['suggestionInaccurate', t('ai.suggestionInaccurate', 'Inaccurate or incorrect')],
+	['notRelevant', t('ai.notRelevant', 'Not relevant')],
+	['missedImportantContext', t('ai.missedImportantContext', 'Missed important context')],
+	['unclearOrPoorlyFormatted', t('ai.unclearOrPoorlyFormatted', 'Unclear or poorly formatted')],
+	['genericOrRepetitive', t('ai.genericOrRepetitive', 'Too generic or not detailed enough')],
+	['other', t('common.other', 'Other')],
 ]);
 
 export async function showUnhelpfulFeedbackPicker(): Promise<UnhelpfulResult | undefined> {
@@ -30,9 +31,9 @@ export async function showUnhelpfulFeedbackPicker(): Promise<UnhelpfulResult | u
 
 	// Show quick pick for preset reasons
 	const selectedReasons = await window.showQuickPick(items, {
-		title: 'What could be improved?',
+		title: t('ai.whatCouldBeImproved', 'What could be improved?'),
 		canPickMany: true,
-		placeHolder: 'Select all that apply (optional)',
+		placeHolder: t('ai.selectAllThatApplyOptional', 'Select all that apply (optional)'),
 	});
 
 	if (selectedReasons == null) return undefined;
@@ -40,9 +41,9 @@ export async function showUnhelpfulFeedbackPicker(): Promise<UnhelpfulResult | u
 	let otherCustom: string | undefined;
 	if (selectedReasons?.find(r => r.item === 'other')) {
 		otherCustom = await window.showInputBox({
-			title: 'Other feedback',
-			placeHolder: 'Describe your experience...',
-			prompt: 'Enter your feedback to help us improve our AI features (optional).',
+			title: t('ai.otherFeedback', 'Other feedback'),
+			placeHolder: t('ai.describeYourExperience', 'Describe your experience...'),
+			prompt: t('ai.enterFeedbackToImproveAI', 'Enter your feedback to help us improve our AI features (optional).'),
 		});
 	}
 

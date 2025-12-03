@@ -14,6 +14,7 @@ import type { AIRebaseResult } from '../plus/ai/actions/generateRebase';
 import { getAIResultContext } from '../plus/ai/utils/-webview/ai.utils';
 import { showComparisonPicker } from '../quickpicks/comparisonPicker';
 import { command, executeCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { showMarkdownPreview } from '../system/-webview/markdown';
 import { Logger } from '../system/logger';
 import { escapeMarkdownCodeBlocks } from '../system/markdown';
@@ -90,13 +91,16 @@ export class GenerateRebaseCommand extends GlCommandBase {
 					switch (step) {
 						case 1:
 							return {
-								title: 'Rebase with AI',
-								placeholder: 'Choose a reference (branch, tag, etc) to rebase',
+								title: t('ai.rebaseWithAI', 'Rebase with AI'),
+								placeholder: t('ai.chooseReferenceToRebase', 'Choose a reference (branch, tag, etc) to rebase'),
 							};
 						case 2:
 							return {
-								title: `Rebase with AI \u2022 Select Base to Start From`,
-								placeholder: 'Choose a base reference (branch, tag, etc) to rebase from',
+								title: t('ai.selectBaseForRebase', 'Rebase with AI • Select Base to Start From'),
+								placeholder: t(
+									'ai.chooseBaseReferenceToRebase',
+									'Choose a base reference (branch, tag, etc) to rebase from',
+								),
 							};
 					}
 				},
@@ -172,8 +176,8 @@ export class UndoGenerateRebaseCommand extends GlCommandBase {
 		const svc = this.container.git.getRepositoryService(args.repoPath);
 
 		// Warn user and ask for confirmation
-		const confirm = { title: 'Delete Branch' };
-		const cancel = { title: 'Cancel', isCloseAffordance: true };
+		const confirm = { title: t('ai.deleteBranch', 'Delete Branch') };
+		const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 		const result = await window.showWarningMessage(
 			`This will delete the branch '${args.generatedBranchName}'. This action cannot be undone.\n\nAre you sure you want to continue?`,
 			{ modal: true },
@@ -231,8 +235,8 @@ export class UndoGenerateRebaseCommand extends GlCommandBase {
 			}
 
 			// Warn user and ask for confirmation
-			const confirm = { title: 'Undo Commits' };
-			const cancel = { title: 'Cancel', isCloseAffordance: true };
+			const confirm = { title: t('ai.undoCommits', 'Undo Commits') };
+			const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 			const result = await window.showWarningMessage(
 				`This will reset your current branch to ${args.previousHeadRef.ref} and restore your previous working changes. Any work done after generating commits will be lost.\n\nAre you sure you want to continue?`,
 				{ modal: true },
@@ -471,9 +475,12 @@ export function extractRebaseDiffInfo(
  */
 function generateRebaseMarkdown(
 	result: AIRebaseResult,
-	title = 'Rebase Commits',
+	title: string | undefined = undefined,
 	telemetryEnabled: boolean,
 ): { content: string; metadata: MarkdownContentMetadata } {
+	if (title == null) {
+		title = t('ai.rebaseCommits', 'Rebase Commits');
+	}
 	const metadata: MarkdownContentMetadata = {
 		context: getAIResultContext(result),
 		header: { title: title, subtitle: 'Explanation' },

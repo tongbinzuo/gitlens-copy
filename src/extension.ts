@@ -7,6 +7,7 @@ import { Api } from './api/api';
 import type { CreatePullRequestActionContext, GitLensApi, OpenPullRequestActionContext } from './api/gitlens';
 import type { CreatePullRequestOnRemoteCommandArgs } from './commands/createPullRequestOnRemote';
 import type { OpenPullRequestOnRemoteCommandArgs } from './commands/openPullRequestOnRemote';
+import { tf } from './system/i18n';
 import { fromOutputLevel } from './config';
 import { trackableSchemes } from './constants';
 import { SyncedStorageKeys } from './constants.storage';
@@ -322,7 +323,7 @@ function setKeysForSync(context: ExtensionContext, ...keys: (SyncedStorageKeys |
 function registerBuiltInActionRunners(container: Container): void {
 	container.context.subscriptions.push(
 		container.actionRunners.registerBuiltIn<CreatePullRequestActionContext>('createPullRequest', {
-			label: ctx => `Create Pull Request on ${ctx.remote?.provider?.name ?? 'Remote'}`,
+			label: ctx => tf('pullRequest.createPullRequestOn', { name: ctx.remote?.provider?.name ?? 'Remote' }, `Create Pull Request on ${ctx.remote?.provider?.name ?? 'Remote'}`),
 			run: async ctx => {
 				if (ctx.type !== 'createPullRequest') return;
 
@@ -341,7 +342,7 @@ function registerBuiltInActionRunners(container: Container): void {
 			},
 		}),
 		container.actionRunners.registerBuiltIn<OpenPullRequestActionContext>('openPullRequest', {
-			label: ctx => `Open Pull Request on ${ctx.provider?.name ?? 'Remote'}`,
+			label: ctx => tf('pullRequest.openPullRequestOn', { name: ctx.provider?.name ?? 'Remote' }, `Open Pull Request on ${ctx.provider?.name ?? 'Remote'}`),
 			run: async ctx => {
 				if (ctx.type !== 'openPullRequest') return;
 

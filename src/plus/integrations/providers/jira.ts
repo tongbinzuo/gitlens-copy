@@ -1,3 +1,4 @@
+import { t, tf } from '../../../system/i18n';
 import type { AuthenticationSession, CancellationToken } from 'vscode';
 import type { AutolinkReference, DynamicAutolinkReference } from '../../../autolinks/models/autolinks';
 import { IssuesCloudHostIntegrationId } from '../../../constants.integrations';
@@ -64,10 +65,10 @@ export class JiraIntegration extends IssuesIntegration<IssuesCloudHostIntegratio
 							url: `${organization.url}/browse/${dashedPrefix}<num>`,
 							alphanumeric: false,
 							ignoreCase: false,
-							title: `Open Issue ${dashedPrefix}<num> on ${organization.name}`,
+							title: tf('git.openIssueOn', { name: organization.name }, `Open Issue ${dashedPrefix}<num> on ${organization.name}`),
 
 							type: 'issue',
-							description: `${organization.name} Issue ${dashedPrefix}<num>`,
+							description: tf('git.issueOn', { name: organization.name }, `${organization.name} Issue ${dashedPrefix}<num>`),
 							descriptor: { ...organization },
 						});
 						autolinks.push({
@@ -76,10 +77,10 @@ export class JiraIntegration extends IssuesIntegration<IssuesCloudHostIntegratio
 							alphanumeric: false,
 							ignoreCase: false,
 							referenceType: 'branch',
-							title: `Open Issue ${dashedPrefix}<num> on ${organization.name}`,
+							title: tf('git.openIssueOn', { name: organization.name }, `Open Issue ${dashedPrefix}<num> on ${organization.name}`),
 
 							type: 'issue',
-							description: `${organization.name} Issue ${dashedPrefix}<num>`,
+							description: tf('git.issueOn', { name: organization.name }, `${organization.name} Issue ${dashedPrefix}<num>`),
 							descriptor: { ...organization },
 						});
 					}

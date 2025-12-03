@@ -6,6 +6,7 @@ import { GitUri } from '../git/gitUri';
 import { deletedOrMissing } from '../git/models/revision';
 import { showGenericErrorMessage } from '../messages';
 import { command } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -57,7 +58,7 @@ export class OpenRevisionFileCommand extends ActiveEditorCommand {
 			});
 		} catch (ex) {
 			Logger.error(ex, 'OpenRevisionFileCommand');
-			void showGenericErrorMessage('Unable to open file revision');
+			void showGenericErrorMessage(t('git.unableToOpenFileRevision', 'Unable to open file revision'));
 		}
 	}
 }

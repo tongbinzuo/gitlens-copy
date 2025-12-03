@@ -20,8 +20,8 @@ export interface ExplainBranchCommandArgs extends ExplainBaseArgs {
 
 @command()
 export class ExplainBranchCommand extends ExplainCommandBase {
-	pickerTitle = 'Explain Branch Changes';
-	repoPickerPlaceholder = 'Choose which repository to explain a branch from';
+	pickerTitle = t('ai.explainBranchChanges', 'Explain Branch Changes');
+	repoPickerPlaceholder = t('ai.chooseRepositoryForBranch', 'Choose which repository to explain a branch from');
 
 	constructor(container: Container) {
 		super(container, ['gitlens.ai.explainBranch', 'gitlens.ai.explainBranch:views']);
@@ -51,7 +51,11 @@ export class ExplainBranchCommand extends ExplainCommandBase {
 			// Clarifying the head branch
 			if (args.ref == null) {
 				// If no ref is provided, show a picker to select a branch
-				const result = await showReferencePicker2(svc.path, this.pickerTitle, 'Choose a branch to explain', {
+				const result = await showReferencePicker2(
+					svc.path,
+					this.pickerTitle,
+					t('ai.chooseBranchToExplain', 'Choose a branch to explain'),
+					{
 					include: ['branches'],
 					sort: { branches: { current: true } },
 				});
@@ -120,7 +124,10 @@ export class ExplainBranchCommand extends ExplainCommandBase {
 					context: { type: 'branch' },
 				},
 				{
-					progress: { location: ProgressLocation.Notification, title: 'Explaining branch changes...' },
+					progress: {
+						location: ProgressLocation.Notification,
+						title: t('ai.explainingBranchChanges', 'Explaining branch changes...'),
+					},
 				},
 			);
 
@@ -133,9 +140,12 @@ export class ExplainBranchCommand extends ExplainCommandBase {
 
 			const { promise, model } = result;
 			this.openDocument(promise, `/explain/branch/${branch.ref}/${model.id}`, model, 'explain-branch', {
-				header: { title: 'Branch Summary', subtitle: branch.name },
+				header: {
+					title: t('ai.branchSummary', 'Branch Summary'),
+					subtitle: branch.name,
+				},
 				command: {
-					label: 'Explain Branch Changes',
+					label: t('ai.explainBranchChanges', 'Explain Branch Changes'),
 					name: 'gitlens.ai.explainBranch',
 					args: { repoPath: svc.path, ref: branch.ref, source: args.source },
 				},

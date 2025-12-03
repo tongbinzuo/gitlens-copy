@@ -11,6 +11,7 @@ import { showGenericErrorMessage } from '../messages';
 import { command } from '../system/-webview/command';
 import { diffRangeToSelection, openDiffEditor } from '../system/-webview/vscode/editors';
 import { createMarkdownCommandLink } from '../system/commands';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { basename } from '../system/path';
 import { getSettledValue } from '../system/promise';
@@ -177,7 +178,7 @@ export class DiffWithCommand extends GlCommandBase {
 			);
 		} catch (ex) {
 			Logger.error(ex, 'DiffWithCommand');
-			void showGenericErrorMessage('Unable to open comparison');
+			void showGenericErrorMessage(t('git.unableToOpenComparison', 'Unable to open comparison'));
 		}
 	}
 }

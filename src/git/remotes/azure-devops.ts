@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { Range, Uri } from 'vscode';
 import type { AutolinkReference, DynamicAutolinkReference } from '../../autolinks/models/autolinks';
 import type { Source } from '../../constants.telemetry';
@@ -85,10 +86,10 @@ export class AzureDevOpsRemote extends RemoteProvider {
 					url: this.issueLinkPattern,
 					alphanumeric: false,
 					ignoreCase: false,
-					title: `Open Work Item #<num> on ${this.name}`,
+					title: tf('git.openWorkItemOn', { name: this.name }, `Open Work Item #<num> on ${this.name}`),
 
 					type: 'issue',
-					description: `${this.name} Work Item #<num>`,
+					description: tf('git.workItemOn', { name: this.name }, `${this.name} Work Item #<num>`),
 				},
 				{
 					// Default Pull request message when merging a PR in ADO. Will not catch commits & pushes following a different pattern.
@@ -96,10 +97,10 @@ export class AzureDevOpsRemote extends RemoteProvider {
 					url: `${this.baseUrl}/pullrequest/<num>`,
 					alphanumeric: false,
 					ignoreCase: false,
-					title: `Open Pull Request #<num> on ${this.name}`,
+					title: tf('git.openPullRequestOn', { name: this.name }, `Open Pull Request #<num> on ${this.name}`),
 
 					type: 'pullrequest',
-					description: `${this.name} Pull Request #<num>`,
+					description: tf('git.pullRequestOn', { name: this.name }, `${this.name} Pull Request #<num>`),
 				},
 			];
 		}

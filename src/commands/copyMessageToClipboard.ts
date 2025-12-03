@@ -6,6 +6,7 @@ import { GitUri } from '../git/gitUri';
 import { showGenericErrorMessage } from '../messages';
 import { command } from '../system/-webview/command';
 import { first } from '../system/iterable';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -97,7 +98,7 @@ export class CopyMessageToClipboardCommand extends ActiveEditorCommand {
 							return;
 						} catch (ex) {
 							Logger.error(ex, 'CopyMessageToClipboardCommand', `getBlameForLine(${blameline})`);
-							void showGenericErrorMessage('Unable to copy message');
+							void showGenericErrorMessage(t('git.unableToCopyMessage', 'Unable to copy message'));
 
 							return;
 						}

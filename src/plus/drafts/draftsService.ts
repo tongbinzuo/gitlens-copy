@@ -1,3 +1,4 @@
+import { t } from '../../system/i18n';
 import type { EntityIdentifier } from '@gitkraken/provider-apis';
 import { EntityIdentifierUtils } from '@gitkraken/provider-apis/entity-identifiers';
 import type { Disposable } from 'vscode';
@@ -75,7 +76,7 @@ export class DraftService implements Disposable {
 
 		try {
 			const results = await Promise.allSettled(changes.map(c => this.getCreateDraftPatchRequestFromChange(c)));
-			if (!results.length) throw new Error('No changes found');
+			if (!results.length) throw new Error(t('drafts.noChangesFound', 'No changes found'));
 
 			const patchRequests: CreateDraftPatchRequestFromChange[] = [];
 			const failed: Error[] = [];
@@ -97,7 +98,7 @@ export class DraftService implements Disposable {
 
 			if (failed.length) {
 				debugger;
-				throw new AggregateError(failed, 'Unable to create draft');
+				throw new AggregateError(failed, t('drafts.unableToCreateDraft', 'Unable to create draft'));
 			}
 
 			type DraftResult = { data: CreateDraftResponse };

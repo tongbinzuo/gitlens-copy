@@ -1,3 +1,5 @@
+import { t, tf } from '../../../system/i18n';
+
 interface RunErrorContext {
 	message: string;
 	cmd?: string | undefined;
@@ -32,7 +34,7 @@ export class RunError extends Error {
 export class CancelledRunError extends RunError {
 	constructor(cmd: string, killed: boolean, code?: number | string | undefined, signal: NodeJS.Signals = 'SIGTERM') {
 		super(
-			{ message: `Operation cancelled; command=${cmd}`, cmd: cmd, killed: killed, code: code, signal: signal },
+			{ message: tf('git.operationCancelledWithCommand', { command: cmd }, `Operation cancelled; command=${cmd}`), cmd: cmd, killed: killed, code: code, signal: signal },
 			'',
 			'',
 		);

@@ -8,6 +8,7 @@ import { uncommittedStaged } from '../git/models/revision';
 import { showFileNotUnderSourceControlWarningMessage, showGenericErrorMessage } from '../messages';
 import { command, executeCommand } from '../system/-webview/command';
 import { diffRangeToEditorLine, selectionToDiffRange } from '../system/-webview/vscode/editors';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -54,7 +55,7 @@ export class DiffLineWithWorkingCommand extends ActiveEditorCommand {
 			try {
 				const blame = await this.container.git.getBlameForLine(gitUri, blameEditorLine, editor?.document);
 				if (blame == null) {
-					void showFileNotUnderSourceControlWarningMessage('Unable to open compare');
+					void showFileNotUnderSourceControlWarningMessage(t('git.unableToOpenCompare', 'Unable to open compare'));
 
 					return;
 				}
@@ -80,7 +81,7 @@ export class DiffLineWithWorkingCommand extends ActiveEditorCommand {
 				args.range = { startLine: blame.line.line, endLine: blame.line.line };
 			} catch (ex) {
 				Logger.error(ex, 'DiffLineWithWorkingCommand', `getBlameForLine(${blameEditorLine})`);
-				void showGenericErrorMessage('Unable to open compare');
+				void showGenericErrorMessage(t('git.unableToOpenCompare', 'Unable to open compare'));
 
 				return;
 			}
@@ -91,7 +92,7 @@ export class DiffLineWithWorkingCommand extends ActiveEditorCommand {
 
 		const workingUri = await args.commit.file?.getWorkingUri();
 		if (workingUri == null) {
-			void window.showWarningMessage('Unable to open compare. File has been deleted from the working tree');
+			void window.showWarningMessage(t('git.unableToOpenCompareFileDeleted', 'Unable to open compare. File has been deleted from the working tree'));
 
 			return;
 		}

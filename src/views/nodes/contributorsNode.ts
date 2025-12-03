@@ -6,6 +6,7 @@ import type { Repository } from '../../git/models/repository';
 import { sortContributors } from '../../git/utils/-webview/sorting';
 import { configuration } from '../../system/-webview/configuration';
 import { debug } from '../../system/decorators/log';
+import { t } from '../../system/i18n';
 import type { ViewsWithContributorsNode } from '../viewBase';
 import { CacheableChildrenViewNode } from './abstract/cacheableChildrenViewNode';
 import type { ViewNode } from './abstract/viewNode';
@@ -141,7 +142,7 @@ export class ContributorsNode extends CacheableChildrenViewNode<
 					n => {
 						n.update({
 							iconPath: new ThemeIcon('loading~spin'),
-							message: 'Loading contributors...',
+							message: t('views.loadingContributors', 'Loading contributors...'),
 							description: `waiting for ${(timeout * 2) / 1000}s`,
 							tooltip: null,
 						});

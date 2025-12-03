@@ -8,6 +8,7 @@ import type { Repository } from '../git/models/repository';
 import { ensurePlusFeaturesEnabled } from '../plus/gk/utils/-webview/plus.utils';
 import { executeCommand } from '../system/-webview/command';
 import { configuration } from '../system/-webview/configuration';
+import { t, tf } from '../system/i18n';
 import { openUrl } from '../system/-webview/vscode/uris';
 import { openWorkspace } from '../system/-webview/vscode/workspaces';
 import { debug } from '../system/decorators/log';
@@ -54,7 +55,7 @@ export class WorkspacesViewNode extends ViewNode<'workspaces', WorkspacesView> {
 				}
 
 				if (cloudWorkspaces.length === 0 && cloudWorkspaceInfo == null) {
-					children.push(new MessageNode(this.view, this, 'No cloud workspaces found.'));
+					children.push(new MessageNode(this.view, this, t('workspaces.noCloudWorkspacesFound')));
 				}
 
 				if (localWorkspaceInfo != null) {
@@ -87,7 +88,7 @@ export class WorkspacesView extends ViewBase<'workspaces', WorkspacesViewNode, W
 	private _disposable: Disposable | undefined;
 
 	constructor(container: Container) {
-		super(container, 'workspaces', 'Workspaces', 'workspacesView');
+		super(container, 'workspaces', t('workspaces.title'), 'workspacesView');
 
 		this.description = previewBadge;
 		this.disposables.push(container.workspaces.onDidResetWorkspaces(() => void this.refresh(true)));
@@ -124,7 +125,7 @@ export class WorkspacesView extends ViewBase<'workspaces', WorkspacesViewNode, W
 		return window.withProgress(
 			{
 				location: ProgressLocation.Notification,
-				title: `Revealing workspace ${workspaceId} in the side bar...`,
+				title: tf('workspaces.revealingWorkspace', { workspaceId }),
 				cancellable: true,
 			},
 			async (_progress, token) => {
@@ -235,7 +236,7 @@ export class WorkspacesView extends ViewBase<'workspaces', WorkspacesViewNode, W
 					await window.withProgress(
 						{
 							location: ProgressLocation.Notification,
-							title: `Locating Repositories for '${node.workspace.name}'...`,
+							title: tf('workspaces.locatingRepositories', { workspaceName: node.workspace.name }),
 							cancellable: true,
 						},
 						(_progress, token) =>

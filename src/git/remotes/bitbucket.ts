@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { Range, Uri } from 'vscode';
 import type { AutolinkReference, DynamicAutolinkReference } from '../../autolinks/models/autolinks';
 import type { Brand, Unbrand } from '../../system/brand';
@@ -32,20 +33,20 @@ export class BitbucketRemote extends RemoteProvider<RepositoryDescriptor> {
 					url: this.issueLinkPattern,
 					alphanumeric: false,
 					ignoreCase: true,
-					title: `Open Issue #<num> on ${this.name}`,
+					title: tf('git.openIssueOn', { name: this.name }, `Open Issue #<num> on ${this.name}`),
 
 					type: 'issue',
-					description: `${this.name} Issue #<num>`,
+					description: tf('git.issueOn', { name: this.name }, `${this.name} Issue #<num>`),
 				},
 				{
 					prefix: 'pull request #',
 					url: `${this.baseUrl}/pull-requests/<num>`,
 					alphanumeric: false,
 					ignoreCase: true,
-					title: `Open Pull Request #<num> on ${this.name}`,
+					title: tf('git.openPullRequestOn', { name: this.name }, `Open Pull Request #<num> on ${this.name}`),
 
 					type: 'pullrequest',
-					description: `${this.name} Pull Request #<num>`,
+					description: tf('git.pullRequestOn', { name: this.name }, `${this.name} Pull Request #<num>`),
 				},
 			];
 		}

@@ -5,6 +5,7 @@ import { GitUri } from '../git/gitUri';
 import { showGenericErrorMessage } from '../messages';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -24,7 +25,7 @@ export class CopyCurrentBranchCommand extends ActiveEditorCommand {
 			this.container,
 			gitUri,
 			editor,
-			'Copy Current Branch Name',
+			t('git.copyCurrentBranchName', 'Copy Current Branch Name'),
 		);
 		if (repository == null) return;
 
@@ -35,7 +36,7 @@ export class CopyCurrentBranchCommand extends ActiveEditorCommand {
 			}
 		} catch (ex) {
 			Logger.error(ex, 'CopyCurrentBranchCommand');
-			void showGenericErrorMessage('Unable to copy current branch name');
+			void showGenericErrorMessage(t('git.unableToCopyCurrentBranchName', 'Unable to copy current branch name'));
 		}
 	}
 }

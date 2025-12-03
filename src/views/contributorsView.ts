@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { CancellationToken, ConfigurationChangeEvent } from 'vscode';
 import { Disposable, ProgressLocation, TreeItem, TreeItemCollapsibleState, window } from 'vscode';
 import { onDidFetchAvatar } from '../avatars';
@@ -62,7 +63,7 @@ export class ContributorsViewNode extends RepositoriesSubscribeableNode<Contribu
 
 			const repositories = await this.view.getFilteredRepositories();
 			if (!repositories.length) {
-				this.view.message = 'No contributors could be found.';
+				this.view.message = t('views.noContributorsFound', 'No contributors could be found.');
 				return [];
 			}
 
@@ -91,7 +92,7 @@ export class ContributorsViewNode extends RepositoriesSubscribeableNode<Contribu
 
 			// const contributors = await child.repo.getContributors({ all: all, ref: ref });
 			if (!children.length) {
-				this.view.message = 'No contributors could be found.';
+				this.view.message = t('views.noContributorsFound', 'No contributors could be found.');
 				void child.ensureSubscription();
 
 				return [];
@@ -106,7 +107,7 @@ export class ContributorsViewNode extends RepositoriesSubscribeableNode<Contribu
 	}
 
 	getTreeItem(): TreeItem {
-		const item = new TreeItem('Contributors', TreeItemCollapsibleState.Expanded);
+		const item = new TreeItem(t('views.contributors', 'Contributors'), TreeItemCollapsibleState.Expanded);
 		return item;
 	}
 }

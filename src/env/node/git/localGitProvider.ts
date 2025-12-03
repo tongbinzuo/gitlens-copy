@@ -1,3 +1,4 @@
+import { t, tf } from '../../../system/i18n';
 import { readdir, realpath } from 'fs';
 import { resolve as resolvePath } from 'path';
 import type { CancellationToken, Disposable, Event, Range, TextDocument, WorkspaceFolder } from 'vscode';
@@ -418,7 +419,7 @@ export class LocalGitProvider implements GitProvider, Disposable {
 			} else {
 				const msg: string = ex?.message ?? '';
 				if (msg && !options?.silent) {
-					void window.showErrorMessage(`Unable to initialize Git; ${msg}`);
+					void window.showErrorMessage(tf('git.unableToInitializeGit', { msg }, `Unable to initialize Git; ${msg}`));
 				}
 			}
 

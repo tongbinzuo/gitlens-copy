@@ -4,6 +4,7 @@ import type { Container } from '../container';
 import { uncommitted, uncommittedStaged } from '../git/models/revision';
 import { showGenericErrorMessage } from '../messages';
 import { command } from '../system/-webview/command';
+import { t, tf } from '../system/i18n';
 import { createMarkdownCommandLink } from '../system/commands';
 import { Logger } from '../system/logger';
 import { capitalize } from '../system/string';
@@ -26,8 +27,11 @@ export class ExplainWipCommand extends ExplainCommandBase {
 		return createMarkdownCommandLink<ExplainWipCommandArgs>('gitlens.ai.explainWip:editor', args);
 	}
 
-	pickerTitle = 'Explain Working Changes';
-	repoPickerPlaceholder = 'Choose which repository to explain working changes from';
+	pickerTitle = t('ai.explainWorkingChanges', 'Explain Working Changes');
+	repoPickerPlaceholder = t(
+		'ai.chooseRepositoryForWorkingChanges',
+		'Choose which repository to explain working changes from',
+	);
 
 	constructor(container: Container) {
 		super(container, ['gitlens.ai.explainWip', 'gitlens.ai.explainWip:editor', 'gitlens.ai.explainWip:views']);
@@ -107,7 +111,7 @@ export class ExplainWipCommand extends ExplainCommandBase {
 				{
 					progress: {
 						location: ProgressLocation.Notification,
-						title: `Explaining ${label} changes in ${repoName}...`,
+						title: tf('ai.explainingChanges', { label: capitalize(label), repoName: repoName }, `Explaining ${label} changes in ${repoName}...`),
 					},
 				},
 			);
@@ -122,11 +126,11 @@ export class ExplainWipCommand extends ExplainCommandBase {
 			const { promise, model } = result;
 			this.openDocument(promise, `/explain/wip/${svc.path}/${model.id}`, model, 'explain-wip', {
 				header: {
-					title: `${capitalize(label)} Changes Summary`,
+					title: tf('ai.changesSummary', { label: capitalize(label) }, `${capitalize(label)} Changes Summary`),
 					subtitle: `${capitalize(label)} Changes (${repoName})`,
 				},
 				command: {
-					label: `Explain ${label} Changes`,
+					label: tf('ai.explainChanges', { label: capitalize(label) }, `Explain ${label} Changes`),
 					name: 'gitlens.ai.explainWip',
 					args: { ...args },
 				},

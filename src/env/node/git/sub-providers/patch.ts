@@ -1,3 +1,4 @@
+import { t } from '../../../../system/i18n';
 import { window } from 'vscode';
 import type { Container } from '../../../../container';
 import { CancellationError } from '../../../../errors';
@@ -36,10 +37,10 @@ export class PatchGitSubProvider implements GitPatchSubProvider {
 			const hasChanges = await this.provider.status?.hasWorkingChanges(repoPath);
 			if (hasChanges) {
 				if (options.stash === 'prompt') {
-					const confirm = { title: 'Stash Changes' };
-					const cancel = { title: 'Cancel', isCloseAffordance: true };
+					const confirm = { title: t('git.stashChanges', 'Stash Changes') };
+					const cancel = { title: t('git.cancel', 'Cancel'), isCloseAffordance: true };
 					const result = await window.showWarningMessage(
-						'You have changes in your working tree.\nDo you want to stash them before applying the patch?',
+						t('git.youHaveChangesInWorkingTree', 'You have changes in your working tree.\nDo you want to stash them before applying the patch?'),
 						{ modal: true },
 						confirm,
 						cancel,

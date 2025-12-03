@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { Range } from 'vscode';
 import { Uri } from 'vscode';
 import type {
@@ -64,18 +65,18 @@ export class GitHubRemote extends RemoteProvider<GitHubRepositoryDescriptor> {
 					url: this.issueLinkPattern,
 					alphanumeric: false,
 					ignoreCase: false,
-					title: `Open Issue or Pull Request #<num> on ${this.name}`,
+					title: tf('git.openIssueOrPullRequestOn', { name: this.name }, `Open Issue or Pull Request #<num> on ${this.name}`),
 
-					description: `${this.name} Issue or Pull Request #<num>`,
+					description: tf('git.issueOrPullRequestOn', { name: this.name }, `${this.name} Issue or Pull Request #<num>`),
 				},
 				{
 					prefix: 'gh-',
 					url: this.issueLinkPattern,
 					alphanumeric: false,
 					ignoreCase: true,
-					title: `Open Issue or Pull Request #<num> on ${this.name}`,
+					title: tf('git.openIssueOrPullRequestOn', { name: this.name }, `Open Issue or Pull Request #<num> on ${this.name}`),
 
-					description: `${this.name} Issue or Pull Request #<num>`,
+					description: tf('git.issueOrPullRequestOn', { name: this.name }, `${this.name} Issue or Pull Request #<num>`),
 				},
 				{
 					tokenize: (
@@ -92,7 +93,7 @@ export class GitHubRemote extends RemoteProvider<GitHubRepositoryDescriptor> {
 									const url = encodeUrl(
 										`${this.protocol}://${this.domain}/${unescapeMarkdown(repo)}/issues/${num}`,
 									);
-									const title = ` "Open Issue or Pull Request #${num} from ${repo} on ${this.name}"`;
+									const title = ` "${tf('git.openIssueOrPullRequestFrom', { num, repo, name: this.name }, `Open Issue or Pull Request #${num} from ${repo} on ${this.name}`)}"`;
 
 									const token = `\x00${tokenMapping.size}\x00`;
 									if (outputFormat === 'markdown') {

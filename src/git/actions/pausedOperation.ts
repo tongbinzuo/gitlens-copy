@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import { window } from 'vscode';
 import { showGitErrorMessage } from '../../messages';
 import { executeCommand } from '../../system/-webview/command';
@@ -34,13 +35,16 @@ async function continuePausedOperationCore(svc: GitRepositoryService, skip: bool
 
 			const pausedAt = getReferenceLabel(operation.incoming, { icon: false, label: true, quoted: true });
 
-			const skip = { title: 'Skip' };
-			const cancel = { title: 'Cancel', isCloseAffordance: true };
+			const skip = { title: t('git.skip', 'Skip') };
+			const cancel = { title: t('git.cancel', 'Cancel'), isCloseAffordance: true };
 
 			// TODO@eamodio: We should offer a continue with allowing an empty commit option
 
 			const result = await window.showInformationMessage(
-				`The ${operation.type} operation cannot be continued because ${pausedAt} resulted in an empty commit.\n\nDo you want to skip ${pausedAt}?`,
+				tf('git.theOperationCannotBeContinued', {
+					type: operation.type,
+					pausedAt: pausedAt,
+				}, `The ${operation.type} operation cannot be continued because ${pausedAt} resulted in an empty commit.\n\nDo you want to skip ${pausedAt}?`),
 				{ modal: true },
 				skip,
 				cancel,

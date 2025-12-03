@@ -8,6 +8,7 @@ import type { KeyMapping } from '../system/-webview/keyboard';
 import { log } from '../system/decorators/log';
 import type { Deferred } from '../system/promise';
 import { isPromise } from '../system/promise';
+import { t } from '../system/i18n';
 import { GlCommandBase } from './commandBase';
 import type { GitWizardCommandArgs } from './gitWizard';
 import type { CustomStep, QuickCommand, QuickInputStep, QuickPickStep, StepSelection } from './quickCommand';
@@ -130,7 +131,7 @@ export abstract class QuickWizardCommandBase extends GlCommandBase {
 					disposables.push(quickpick.onDidHide(() => resolve(step)));
 
 					quickpick.title = command.title;
-					quickpick.placeholder = 'Loading...';
+					quickpick.placeholder = t('git.loading', 'Loading...');
 					quickpick.busy = true;
 					quickpick.enabled = false;
 

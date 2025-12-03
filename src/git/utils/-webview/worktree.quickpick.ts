@@ -1,3 +1,4 @@
+import { t } from '../../../system/i18n';
 import type { QuickInputButton } from 'vscode';
 import { ThemeIcon } from 'vscode';
 import { GlyphChars } from '../../../constants';
@@ -31,7 +32,7 @@ export function createWorktreeQuickPickItem(
 	let description = '';
 	let detail = '';
 	if (options?.type) {
-		description = 'worktree';
+		description = t('git.worktree', 'worktree');
 	}
 
 	if (options?.includeStatus) {
@@ -82,11 +83,11 @@ export function createWorktreeQuickPickItem(
 	let label;
 	switch (worktree.type) {
 		case 'bare':
-			label = '(bare)';
+			label = t('git.bare', '(bare)');
 			iconPath = new ThemeIcon('folder');
 			break;
 		case 'branch':
-			label = worktree.branch?.name ?? 'unknown';
+			label = worktree.branch?.name ?? t('git.unknown', 'unknown');
 			iconPath = getBranchIconPath(Container.instance, worktree.branch);
 			break;
 		case 'detached':
@@ -99,7 +100,7 @@ export function createWorktreeQuickPickItem(
 		label: options?.checked ? `${label}${pad('$(check)', 2)}` : label,
 		description: description ? ` ${description}` : undefined,
 		detail: options?.path
-			? `${detail ? `${detail}  ` : ''}${missing ? `${GlyphChars.Warning} (missing)` : '$(folder)'} ${
+			? `${detail ? `${detail}  ` : ''}${missing ? `${GlyphChars.Warning} ${t('git.missing', '(missing)')}` : '$(folder)'} ${
 					worktree.friendlyPath
 				}`
 			: detail,

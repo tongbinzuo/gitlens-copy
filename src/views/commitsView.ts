@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { CancellationToken, ConfigurationChangeEvent } from 'vscode';
 import { Disposable, ProgressLocation, ThemeIcon, TreeItem, TreeItemCollapsibleState, window } from 'vscode';
 import type { CommitsViewConfig, ViewFilesLayout } from '../config';
@@ -40,7 +41,7 @@ export class CommitsRepositoryNode extends RepositoryFolderNode<CommitsView, Bra
 		if (this.child == null) {
 			const branch = await this.repo.git.branches.getBranch();
 			if (branch == null) {
-				this.view.message = 'No commits could be found.';
+				this.view.message = t('views.noCommitsFound', 'No commits could be found.');
 
 				return [];
 			}
@@ -139,7 +140,7 @@ export class CommitsViewNode extends RepositoriesSubscribeableNode<CommitsView, 
 
 			const repositories = await this.view.getFilteredRepositories();
 			if (!repositories.length) {
-				this.view.message = 'No commits could be found.';
+				this.view.message = t('views.noCommitsFound', 'No commits could be found.');
 
 				return [];
 			}
@@ -164,10 +165,10 @@ export class CommitsViewNode extends RepositoriesSubscribeableNode<CommitsView, 
 				new CommandMessageNode(
 					this.view,
 					this,
-					createCommand('gitlens.showGraph', 'Show Commit Graph'),
-					'Visualize commits on the Commit Graph',
+					createCommand('gitlens.showGraph', t('views.showCommitGraph', 'Show Commit Graph')),
+					t('views.visualizeCommitsOnCommitGraph', 'Visualize commits on the Commit Graph'),
 					undefined,
-					'Visualize commits on the Commit Graph',
+					t('views.visualizeCommitsOnCommitGraph', 'Visualize commits on the Commit Graph'),
 					new ThemeIcon('gitlens-graph'),
 				),
 			);

@@ -14,6 +14,7 @@ import type { GitRemote } from '../git/models/remote';
 import { deletedOrMissing, uncommittedStaged } from '../git/models/revision';
 import type { RemoteProvider } from '../git/remotes/remoteProvider';
 import { isUncommittedStaged, shortenRevision } from '../git/utils/revision.utils';
+import { t } from '../system/i18n';
 import { configuration } from '../system/-webview/configuration';
 import { editorLineToDiffRange } from '../system/-webview/vscode/editors';
 import { escapeMarkdownCodeBlocks } from '../system/markdown';
@@ -124,7 +125,7 @@ export async function changesMessage(
 		)} "Show Commit")`;
 	}
 
-	message = `${diff}\n---\n\nChanges${previous ?? ' added in '}${current} &nbsp;&nbsp;|&nbsp;&nbsp; ${message}`;
+	message = `${diff}\n---\n\n${t('git.changes', 'Changes')}${previous ?? t('git.addedIn', ' added in ')}${current} &nbsp;&nbsp;|&nbsp;&nbsp; ${message}`;
 
 	const markdown = new MarkdownString(message, true);
 	markdown.supportHtml = true;
@@ -144,8 +145,8 @@ export async function localChangesMessage(
 	let previous;
 	let current;
 	if (fromCommit == null) {
-		previous = '_Working Tree_';
-		current = '_Unsaved_';
+		previous = `_${t('git.workingTree', 'Working Tree')}_`;
+		current = `_${t('git.unsaved', 'Unsaved')}_`;
 	} else {
 		const file = await fromCommit.findFile(uri);
 		if (file == null) return undefined;
@@ -164,9 +165,9 @@ export async function localChangesMessage(
 			fromCommit.sha,
 		)} "Show Commit")`;
 
-		current = '_Working Tree_';
+		current = `_${t('git.workingTree', 'Working Tree')}_`;
 	}
-	message = `${diff}\n---\n\nLocal Changes  &nbsp;${previous} &nbsp;${
+	message = `${diff}\n---\n\n${t('git.localChanges', 'Local Changes')}  &nbsp;${previous} &nbsp;${
 		GlyphChars.ArrowLeftRightLong
 	}&nbsp; ${current}${message == null ? '' : ` &nbsp;&nbsp;|&nbsp;&nbsp; ${message}`}`;
 

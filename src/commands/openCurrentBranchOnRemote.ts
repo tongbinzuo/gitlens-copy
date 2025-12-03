@@ -6,6 +6,7 @@ import { getBranchNameWithoutRemote, getRemoteNameFromBranchName } from '../git/
 import { showGenericErrorMessage } from '../messages';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command, executeCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -26,7 +27,7 @@ export class OpenCurrentBranchOnRemoteCommand extends ActiveEditorCommand {
 			this.container,
 			gitUri,
 			editor,
-			'Open Current Branch Name',
+			t('git.openCurrentBranchName', 'Open Current Branch Name'),
 		);
 		if (repository == null) return;
 
@@ -63,7 +64,7 @@ export class OpenCurrentBranchOnRemoteCommand extends ActiveEditorCommand {
 			}));
 		} catch (ex) {
 			Logger.error(ex, 'OpenCurrentBranchOnRemoteCommand');
-			void showGenericErrorMessage('Unable to open branch on remote provider');
+			void showGenericErrorMessage(t('git.unableToOpenBranchOnRemote', 'Unable to open branch on remote provider'));
 		}
 	}
 }

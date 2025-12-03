@@ -33,6 +33,11 @@ const enResources: LanguageResources = {
 		connectToSeePRs: 'Connect to see PRs and Issue here',
 		createNewBranch: 'Create New Branch',
 	},
+	commitDetails: {
+		openInCommitGraph: 'Open in Commit Graph',
+		openScmView: 'Open SCM view',
+		showCommitActions: 'Show Commit Actions',
+	},
 };
 
 const zhCNResources: LanguageResources = {
@@ -58,6 +63,11 @@ const zhCNResources: LanguageResources = {
 		startWorkOnIssue: '开始处理 Issue',
 		connectToSeePRs: '连接以在此处查看 PR 和 Issue',
 		createNewBranch: '创建新分支',
+	},
+	commitDetails: {
+		openInCommitGraph: '在提交图中打开',
+		openScmView: '打开 SCM 视图',
+		showCommitActions: '显示提交操作',
 	},
 };
 

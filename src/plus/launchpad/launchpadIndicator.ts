@@ -1,3 +1,4 @@
+import { t } from '../../system/i18n';
 import type { ConfigurationChangeEvent, StatusBarItem } from 'vscode';
 import { Disposable, MarkdownString, StatusBarAlignment, ThemeColor, window } from 'vscode';
 import type { OpenWalkthroughCommandArgs } from '../../commands/walkthroughs';
@@ -151,7 +152,7 @@ export class LaunchpadIndicator implements Disposable {
 
 	private async onReady(): Promise<void> {
 		this._statusBarLaunchpad = window.createStatusBarItem('gitlens.launchpad', StatusBarAlignment.Left, 10000 - 3);
-		this._statusBarLaunchpad.name = 'GitLens Launchpad';
+		this._statusBarLaunchpad.name = t('launchpad.gitLensLaunchpad', 'GitLens Launchpad');
 
 		await this.maybeLoadData();
 		this.updateStatusBarCommand();

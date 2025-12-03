@@ -9,6 +9,7 @@ import { isSha } from '../git/utils/revision.utils';
 import { showGenericErrorMessage } from '../messages';
 import { showReferencePicker } from '../quickpicks/referencePicker';
 import { command, executeCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { pad, splitSingle } from '../system/string';
 import { areUrisEqual } from '../system/uri';
@@ -220,7 +221,7 @@ export class OpenFileOnRemoteCommand extends ActiveEditorCommand {
 			}));
 		} catch (ex) {
 			Logger.error(ex, 'OpenFileOnRemoteCommand');
-			void showGenericErrorMessage('Unable to open file on remote provider');
+			void showGenericErrorMessage(t('git.unableToOpenFileComparison', 'Unable to open file comparison'));
 		}
 	}
 }

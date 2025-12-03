@@ -6,6 +6,7 @@ import { isStash } from '../git/models/commit';
 import { showGenericErrorMessage } from '../messages';
 import { showCommitPicker } from '../quickpicks/commitPicker';
 import { command } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { createMarkdownCommandLink } from '../system/commands';
 import { Logger } from '../system/logger';
 import { getNodeRepoPath } from '../views/nodes/abstract/viewNode';
@@ -64,7 +65,11 @@ export class ExplainCommitCommand extends ExplainCommandBase {
 			let commit: GitCommit | undefined;
 			if (args.rev == null) {
 				const log = await commitsProvider.getLog();
-				const pick = await showCommitPicker(log, this.pickerTitle, 'Choose a commit to explain');
+				const pick = await showCommitPicker(
+					log,
+					this.pickerTitle,
+					t('ai.chooseCommitToExplain', 'Choose a commit to explain'),
+				);
 				if (pick?.sha == null) return;
 				args.rev = pick.sha;
 				commit = pick;
@@ -86,7 +91,10 @@ export class ExplainCommitCommand extends ExplainCommandBase {
 					context: { type: args.source?.context?.type ?? 'commit' },
 				},
 				{
-					progress: { location: ProgressLocation.Notification, title: 'Explaining commit...' },
+					progress: {
+						location: ProgressLocation.Notification,
+						title: t('ai.explainingCommit', 'Explaining commit...'),
+					},
 				},
 			);
 
@@ -99,9 +107,12 @@ export class ExplainCommitCommand extends ExplainCommandBase {
 
 			const { promise, model } = result;
 			this.openDocument(promise, `/explain/commit/${commit.ref}/${model.id}`, model, 'explain-commit', {
-				header: { title: 'Commit Summary', subtitle: `${commit.summary} (${commit.shortSha})` },
+				header: {
+					title: t('ai.commitSummary', 'Commit Summary'),
+					subtitle: `${commit.summary} (${commit.shortSha})`,
+				},
 				command: {
-					label: 'Explain Commit Summary',
+					label: t('ai.explainCommitSummary', 'Explain Commit Summary'),
 					name: 'gitlens.ai.explainCommit',
 					args: {
 						repoPath: svc.path,

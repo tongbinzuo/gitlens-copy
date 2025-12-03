@@ -692,6 +692,11 @@ function getWebviewConfig(webviews, overrides, mode, env) {
 			],
 		},
 
+		externals: {
+			// vscode module is not available in webview (browser) environment
+			// This prevents webpack from trying to bundle vscode module
+			vscode: false,
+		},
 		resolve: {
 			alias: {
 				'@env': path.resolve(__dirname, 'src', 'env', 'browser'),

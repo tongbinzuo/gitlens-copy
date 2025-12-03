@@ -10,6 +10,7 @@ import { showRevisionFilesPicker } from '../quickpicks/revisionFilesPicker';
 import { command, executeCommand } from '../system/-webview/command';
 import { getOrOpenTextEditor, selectionToDiffRange } from '../system/-webview/vscode/editors';
 import { getTabUris, getVisibleTabs } from '../system/-webview/vscode/tabs';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { areUrisEqual } from '../system/uri';
 import { ActiveEditorCommand } from './commandBase';
@@ -72,7 +73,7 @@ export class DiffWithWorkingCommand extends ActiveEditorCommand {
 					'DiffWithWorkingCommand',
 					`getPreviousDiffUris(${gitUri.repoPath}, ${gitUri.fsPath}, ${gitUri.sha})`,
 				);
-				void showGenericErrorMessage('Unable to open compare');
+				void showGenericErrorMessage(t('git.unableToOpenCompare', 'Unable to open compare'));
 
 				return;
 			}
@@ -80,12 +81,12 @@ export class DiffWithWorkingCommand extends ActiveEditorCommand {
 
 		// If the sha is missing, just let the user know the file matches
 		if (gitUri.sha == null) {
-			void window.showInformationMessage('File matches the working tree');
+			void window.showInformationMessage(t('git.fileMatchesWorkingTree', 'File matches the working tree'));
 
 			return;
 		}
 		if (gitUri.sha === deletedOrMissing) {
-			void window.showWarningMessage('Unable to open compare. File has been deleted from the working tree');
+			void window.showWarningMessage(t('git.unableToOpenCompareFileDeleted', 'Unable to open compare. File has been deleted from the working tree'));
 
 			return;
 		}

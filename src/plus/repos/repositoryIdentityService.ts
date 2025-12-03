@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { Disposable } from 'vscode';
 import { Uri, window } from 'vscode';
 import type { Container } from '../../container';
@@ -121,10 +122,10 @@ export class RepositoryIdentityService implements Disposable {
 		}
 
 		if (foundRepo == null && options?.prompt) {
-			const locate = { title: 'Locate Repository' };
-			const cancel = { title: 'Cancel', isCloseAffordance: true };
+			const locate = { title: t('repos.locateRepository', 'Locate Repository') };
+			const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 			const decision = await window.showInformationMessage(
-				`Unable to find a repository for '${identity.name}'.\nWould you like to locate it?`,
+				tf('repos.unableToFindRepositoryFor', { name: identity.name }, `Unable to find a repository for '${identity.name}'.\nWould you like to locate it?`),
 				{ modal: true },
 				locate,
 				cancel,
@@ -134,7 +135,7 @@ export class RepositoryIdentityService implements Disposable {
 
 			const repoLocatedUri = (
 				await window.showOpenDialog({
-					title: `Choose a location for ${identity.name}`,
+					title: tf('repos.chooseLocationFor', { name: identity.name }, `Choose a location for ${identity.name}`),
 					canSelectFiles: false,
 					canSelectFolders: true,
 					canSelectMany: false,

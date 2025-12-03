@@ -36,6 +36,7 @@ import { once } from '../system/event';
 import type { Deferrable } from '../system/function/debounce';
 import { debounce } from '../system/function/debounce';
 import { find } from '../system/iterable';
+import { tf } from '../system/i18n';
 import { basename } from '../system/path';
 import type {
 	DocumentBlameStateChangeEvent,
@@ -616,23 +617,34 @@ export class FileAnnotationController implements Disposable {
 		progress?: Progress<{ message: string }>,
 	): Promise<AnnotationProviderBase | undefined> {
 		if (progress != null) {
-			let annotationsLabel = 'annotations';
+			let annotationsLabel: string;
 			switch (type) {
 				case 'blame':
-					annotationsLabel = 'blame annotations';
+					annotationsLabel = tf('annotations.blameAnnotations', {}, 'blame annotations');
 					break;
 
 				case 'changes':
-					annotationsLabel = 'changes annotations';
+					annotationsLabel = tf('annotations.changesAnnotations', {}, 'changes annotations');
 					break;
 
 				case 'heatmap':
-					annotationsLabel = 'heatmap annotations';
+					annotationsLabel = tf('annotations.heatmapAnnotations', {}, 'heatmap annotations');
+					break;
+
+				default:
+					annotationsLabel = 'annotations';
 					break;
 			}
 
 			progress.report({
-				message: `Computing ${annotationsLabel} for ${basename(editor.document.fileName)}`,
+				message: tf(
+					'annotations.computingAnnotations',
+					{
+						annotationsLabel: annotationsLabel,
+						fileName: basename(editor.document.fileName),
+					},
+					`Computing ${annotationsLabel} for ${basename(editor.document.fileName)}`,
+				),
 			});
 		}
 

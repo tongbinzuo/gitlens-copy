@@ -16,6 +16,7 @@ import { showReferencePicker2 } from '../../quickpicks/referencePicker';
 import { configuration } from '../../system/-webview/configuration';
 import { getContext } from '../../system/-webview/context';
 import { first, join, map } from '../../system/iterable';
+import { t, tf } from '../../system/i18n';
 import { pluralize } from '../../system/string';
 import { SearchResultsNode } from '../../views/nodes/searchResultsNode';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
@@ -41,22 +42,22 @@ import { getSteps } from '../quickWizard.utils';
 
 const UseAuthorPickerQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('person-add'),
-	tooltip: 'Pick Authors',
+	tooltip: t('git.pickAuthors', 'Pick Authors'),
 };
 
 const UseFilePickerQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('new-file'),
-	tooltip: 'Pick Files',
+	tooltip: t('git.pickFiles', 'Pick Files'),
 };
 
 const UseFolderPickerQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('new-folder'),
-	tooltip: 'Pick Folder',
+	tooltip: t('git.pickFolder', 'Pick Folder'),
 };
 
 const UseRefPickerQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('git-branch'),
-	tooltip: 'Pick Reference',
+	tooltip: t('git.pickReference', 'Pick Reference'),
 };
 
 interface Context {
@@ -83,23 +84,23 @@ export interface SearchGitCommandArgs {
 }
 
 const searchOperatorToTitleMap = new Map<SearchOperators, string>([
-	['', 'Search by Message'],
-	['=:', 'Search by Message'],
-	['message:', 'Search by Message'],
-	['@:', 'Search by Author'],
-	['author:', 'Search by Author'],
-	['#:', 'Search by Commit SHA'],
-	['commit:', 'Search by Commit SHA'],
-	['?:', 'Search by File'],
-	['file:', 'Search by File'],
-	['~:', 'Search by Changes'],
-	['change:', 'Search by Changes'],
-	['is:', 'Search by Type'],
-	['type:', 'Search by Type'],
-	['after:', 'Search After Date'],
-	['since:', 'Search After Date'],
-	['before:', 'Search Before Date'],
-	['until:', 'Search Before Date'],
+	['', t('git.searchByMessage', 'Search by Message')],
+	['=:', t('git.searchByMessage', 'Search by Message')],
+	['message:', t('git.searchByMessage', 'Search by Message')],
+	['@:', t('git.searchByAuthor', 'Search by Author')],
+	['author:', t('git.searchByAuthor', 'Search by Author')],
+	['#:', t('git.searchByCommitSha', 'Search by Commit SHA')],
+	['commit:', t('git.searchByCommitSha', 'Search by Commit SHA')],
+	['?:', t('git.searchByFile', 'Search by File')],
+	['file:', t('git.searchByFile', 'Search by File')],
+	['~:', t('git.searchByChanges', 'Search by Changes')],
+	['change:', t('git.searchByChanges', 'Search by Changes')],
+	['is:', t('git.searchByType', 'Search by Type')],
+	['type:', t('git.searchByType', 'Search by Type')],
+	['after:', t('git.searchAfterDate', 'Search After Date')],
+	['since:', t('git.searchAfterDate', 'Search After Date')],
+	['before:', t('git.searchBeforeDate', 'Search Before Date')],
+	['until:', t('git.searchBeforeDate', 'Search Before Date')],
 	['^:', 'Search by Reference or Range'],
 	['ref:', 'Search by Reference or Range'],
 ]);
@@ -222,7 +223,7 @@ export class SearchGitCommand extends QuickCommand<State> {
 				void this.container.views.searchAndCompare.search(
 					state.repo.path,
 					search,
-					{ label: { label: `for ${state.query}` } },
+					{ label: { label: tf('git.resultsFor', { count: '', query: state.query }, `for ${state.query}`).replace('{count} ', '') } },
 					context.resultPromise.then(r => r.log),
 					state.showResultsInSideBar instanceof SearchResultsNode ? state.showResultsInSideBar : undefined,
 				);
@@ -236,12 +237,10 @@ export class SearchGitCommand extends QuickCommand<State> {
 					ignoreFocusOut: true,
 					log: await context.resultPromise.then(r => r.log),
 					onDidLoadMore: log => (context.resultPromise = Promise.resolve({ search: search, log: log })),
-					placeholder: (_context, log) =>
-						!log?.commits.size
-							? `No results for ${state.query}`
-							: `${pluralize('result', log.count, {
-									format: c => (log.hasMore ? `${c}+` : String(c)),
-								})} for ${state.query}`,
+						placeholder: (_context, log) =>
+							!log?.commits.size
+								? tf('git.noResultsFor', { query: state.query }, `No results for ${state.query}`)
+								: tf('git.resultsFor', { count: pluralize('result', log.count, { format: c => (log.hasMore ? `${c}+` : String(c)) }), query: state.query }, `${pluralize('result', log.count, { format: c => (log.hasMore ? `${c}+` : String(c)) })} for ${state.query}`),
 					picked: context.commit?.ref,
 					showInSideBarCommand: new ActionQuickPickItem(
 						'$(link-external)  Show Results in Side Bar',
@@ -480,7 +479,7 @@ export class SearchGitCommand extends QuickCommand<State> {
 					const newItems: QuickPickItemOfT<Items>[] = [...items];
 
 					const searchItem: QuickPickItemOfT<Items> = {
-						label: 'Search for',
+						label: t('git.searchFor', 'Search for'),
 						description: quickpick.value,
 						iconPath: new ThemeIcon('search'),
 						item: { type: 'search', useNaturalLanguage: false },
@@ -488,8 +487,8 @@ export class SearchGitCommand extends QuickCommand<State> {
 					};
 
 					if (aiAllowed) {
-						const naturalLanguageItem: QuickPickItemOfT<Items> = {
-							label: 'Search using Natural Language',
+					const naturalLanguageItem: QuickPickItemOfT<Items> = {
+						label: t('git.searchUsingNaturalLanguage', 'Search using Natural Language'),
 							description: quickpick.value,
 							iconPath: new ThemeIcon('sparkle'),
 							alwaysShow: true,
@@ -593,8 +592,8 @@ async function updateSearchQuery(
 			canSelectFiles: usePickers.file.type === 'file',
 			canSelectFolders: usePickers.file.type === 'folder',
 			canSelectMany: usePickers.file.type === 'file',
-			title: 'Search by File',
-			openLabel: 'Add to Search',
+			title: t('git.searchByFile', 'Search by File'),
+			openLabel: t('git.addToSearch', 'Add to Search'),
 			defaultUri: state.repo.folder?.uri,
 		});
 

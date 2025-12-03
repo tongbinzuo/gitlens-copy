@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { Event, TabChangeEvent, TextDocumentContentProvider } from 'vscode';
 import { Disposable, EventEmitter, TabInputCustom, Uri, window, workspace } from 'vscode';
 import { Schemes } from '../constants';
@@ -135,9 +136,9 @@ function getContentFromMarkdownUri(uri: Uri, telemetryEnabled: boolean): string 
 
 	const headerContent = getMarkdownHeaderContent(metadata, telemetryEnabled);
 
-	if (metadata.command == null) return `${headerContent}\n\nNo content available.`;
+	if (metadata.command == null) return `${headerContent}\n\n${t('git.noContentAvailable', 'No content available.')}`;
 
-	const commandContent = `\n\n\n\n${metadata.command.label} using the \`Regenerate\` editor action in the editor toolbar.`;
+	const commandContent = `\n\n\n\n${tf('git.commandContentUsingRegenerate', { label: metadata.command.label }, `${metadata.command.label} using the \`Regenerate\` editor action in the editor toolbar.`)}`;
 
 	return `${headerContent}\n\n${commandContent}`;
 }

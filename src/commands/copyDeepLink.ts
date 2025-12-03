@@ -10,6 +10,7 @@ import { showReferencePicker2 } from '../quickpicks/referencePicker';
 import { showRemotePicker } from '../quickpicks/remotePicker';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
+import { t, tf } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { normalizePath } from '../system/path';
 import { DeepLinkType, deepLinkTypeToString, refTypeToDeepLinkType } from '../uris/deepLinks/deepLink';
@@ -104,7 +105,7 @@ export class CopyDeepLinkCommand extends ActiveEditorCommand {
 					this.container,
 					gitUri,
 					editor,
-					`Copy Link to ${deepLinkTypeToString(type)}`,
+					tf('deepLink.copyLinkTo', { type: deepLinkTypeToString(type) }, `Copy Link to ${deepLinkTypeToString(type)}`),
 				)
 			)?.path;
 		} else if (typeof args.refOrRepoPath === 'string') {
@@ -140,8 +141,8 @@ export class CopyDeepLinkCommand extends ActiveEditorCommand {
 				chosenRemote = defaultRemote;
 			} else {
 				const pick = await showRemotePicker(
-					`Copy Link to ${deepLinkTypeToString(type)}`,
-					`Choose which remote to copy the link for`,
+					tf('deepLink.copyLinkTo', { type: deepLinkTypeToString(type) }, `Copy Link to ${deepLinkTypeToString(type)}`),
+					t('deepLink.chooseRemoteToCopyLink', 'Choose which remote to copy the link for'),
 					remotes,
 					{
 						autoPick: true,
@@ -263,8 +264,8 @@ export class CopyFileDeepLinkCommand extends ActiveEditorCommand {
 		if (args?.chooseRef) {
 			const result = await showReferencePicker2(
 				repoPath,
-				`Copy Link to ${filePath} at Reference`,
-				'Choose a reference (branch, tag, etc) to copy the file link for',
+				tf('deepLink.copyLinkTo', { type: `${filePath} at Reference` }, `Copy Link to ${filePath} at Reference`),
+				t('actions.chooseReferenceForFileLink', 'Choose a reference (branch, tag, etc) to copy the file link for'),
 				{
 					allowedAdditionalInput: { rev: true },
 					include: ['branches', 'tags', 'workingTree', 'HEAD'],
@@ -303,8 +304,8 @@ export class CopyFileDeepLinkCommand extends ActiveEditorCommand {
 				chosenRemote = defaultRemote;
 			} else {
 				const pick = await showRemotePicker(
-					`Copy Link to ${deepLinkTypeToString(type)}`,
-					`Choose which remote to copy the link for`,
+					tf('deepLink.copyLinkTo', { type: deepLinkTypeToString(type) }, `Copy Link to ${deepLinkTypeToString(type)}`),
+					t('deepLink.chooseRemoteToCopyLink', 'Choose which remote to copy the link for'),
 					remotes,
 					{
 						autoPick: true,

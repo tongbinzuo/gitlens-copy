@@ -1,3 +1,4 @@
+import { t, tf } from '../../../system/i18n';
 import type { SpawnOptions } from 'child_process';
 import { spawn } from 'child_process';
 import { accessSync } from 'fs';
@@ -510,7 +511,7 @@ export class Git implements Disposable {
 					new GitError(
 						new RunError(
 							{
-								message: `Error (${code}): ${stderr || 'Unknown'}`,
+								message: tf('git.errorWithCode', { code: String(code), error: stderr || t('git.unknown', 'Unknown') }, `Error (${code}): ${stderr || 'Unknown'}`),
 								cmd: proc.spawnargs.join(' '),
 								killed: proc.killed,
 								code: proc.exitCode,

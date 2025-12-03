@@ -12,6 +12,7 @@ import { createDirectiveQuickPickItem, Directive } from '../quickpicks/items/dir
 import { command, executeCommand } from '../system/-webview/command';
 import { splitPath } from '../system/-webview/path';
 import { selectionToDiffRange } from '../system/-webview/vscode/editors';
+import { t, tf } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { pad } from '../system/string';
 import { ActiveEditorCommand } from './commandBase';
@@ -51,12 +52,12 @@ export class DiffWithRevisionCommand extends ActiveEditorCommand {
 							: undefined),
 				);
 
-			const title = `Open Changes with Revision${pad(GlyphChars.Dot, 2, 2)}`;
+			const title = `${t('git.openChangesWithRevision', 'Open Changes with Revision')}${pad(GlyphChars.Dot, 2, 2)}`;
 			const titleWithContext = `${title}${gitUri.getFormattedFileName({
 				suffix: gitUri.sha ? `:${shortenRevision(gitUri.sha)}` : undefined,
 				truncateTo: quickPickTitleMaxChars - title.length,
 			})}`;
-			const pick = await showCommitPicker(log, titleWithContext, 'Choose a commit to compare with', {
+			const pick = await showCommitPicker(log, titleWithContext, t('git.chooseCommitToCompare', 'Choose a commit to compare with'), {
 				empty: !gitUri.sha
 					? {
 							getState: async () => {
@@ -89,10 +90,10 @@ export class DiffWithRevisionCommand extends ActiveEditorCommand {
 								let newTitle;
 
 								if (items.length) {
-									newPlaceholder = `${gitUri.getFormattedFileName()} is likely untracked, choose a different file?`;
+									newPlaceholder = tf('git.fileLikelyUntracked', { fileName: gitUri.getFormattedFileName() }, `${gitUri.getFormattedFileName()} is likely untracked, choose a different file?`);
 									newTitle = `${titleWithContext} (Untracked?)`;
 								} else {
-									newPlaceholder = 'No commits found';
+									newPlaceholder = t('git.noCommitsFound', 'No commits found');
 								}
 
 								items.push(

@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { CancellationToken, ConfigurationChangeEvent, Disposable, Event } from 'vscode';
 import { EventEmitter, ProgressLocation, window } from 'vscode';
 import type { RepositoriesViewConfig, ViewBranchesLayout, ViewFilesLayout } from '../config';
@@ -51,7 +52,7 @@ export class RepositoriesView extends ViewBase<'repositories', RepositoriesNode,
 	protected readonly configKey = 'repositories';
 
 	constructor(container: Container, grouped?: GroupedViewContext) {
-		super(container, 'repositories', 'Repositories', 'repositoriesView', grouped);
+		super(container, 'repositories', t('views.repositories', 'Repositories'), 'repositoriesView', grouped);
 	}
 
 	override dispose(): void {

@@ -29,6 +29,7 @@ import type { OpenWorkspaceLocation } from '../../system/-webview/vscode/workspa
 import { openWorkspace } from '../../system/-webview/vscode/workspaces';
 import { debug } from '../../system/decorators/log';
 import { once } from '../../system/event';
+import { t, tf } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import { maybeUri, normalizePath } from '../../system/path';
 import { isWalkthroughSupported } from '../../telemetry/walkthroughStateProvider';
@@ -488,23 +489,23 @@ export class DeepLinkService implements Disposable {
 		customMessage?: string;
 	}): Promise<DeepLinkRepoOpenType | undefined> {
 		const openOptions: OpenQuickPickItem[] = [
-			{ label: 'Choose a Local Folder...', action: 'folder' },
-			{ label: 'Choose a Workspace File...', action: 'workspace' },
+			{ label: t('git.chooseLocalFolder', 'Choose a Local Folder...'), action: 'folder' },
+			{ label: t('git.chooseWorkspaceFile', 'Choose a Workspace File...'), action: 'workspace' },
 		];
 
 		if (this._context.remoteUrl != null) {
-			openOptions.push({ label: 'Clone Repository...', action: 'clone' });
+			openOptions.push({ label: t('git.cloneRepository', 'Clone Repository...'), action: 'clone' });
 		}
 
 		if (options?.includeCurrent) {
-			openOptions.push(createQuickPickSeparator(), { label: 'Use Current Window', action: 'current' });
+			openOptions.push(createQuickPickSeparator(), { label: t('git.useCurrentWindow', 'Use Current Window'), action: 'current' });
 		}
 
-		openOptions.push(createQuickPickSeparator(), { label: 'Cancel' });
+		openOptions.push(createQuickPickSeparator(), { label: t('git.cancel', 'Cancel') });
 		const openTypeResult = await window.showQuickPick(openOptions, {
-			title: 'Locating Repository',
+			title: t('git.locatingRepository', 'Locating Repository'),
 			placeHolder:
-				options?.customMessage ?? 'Unable to locate a matching repository, please choose how to locate it',
+				options?.customMessage ?? t('git.unableToLocateMatchingRepository', 'Unable to locate a matching repository, please choose how to locate it'),
 		});
 
 		return openTypeResult?.action;
@@ -513,12 +514,12 @@ export class DeepLinkService implements Disposable {
 	private async showOpenLocationPrompt(openType: DeepLinkRepoOpenType): Promise<OpenWorkspaceLocation | undefined> {
 		// Only add the "add to workspace" option if openType is 'folder'
 		const openOptions: OpenLocationQuickPickItem[] = [
-			{ label: 'Open in Current Window', action: 'currentWindow' },
-			{ label: 'Open in New Window', action: 'newWindow' },
+			{ label: t('git.openInCurrentWindow', 'Open in Current Window'), action: 'currentWindow' },
+			{ label: t('git.openInNewWindow', 'Open in New Window'), action: 'newWindow' },
 		];
 
 		if (openType !== 'workspace') {
-			openOptions.push({ label: 'Add Folder to Workspace', action: 'addToWorkspace' });
+			openOptions.push({ label: t('git.addFolderToWorkspace', 'Add Folder to Workspace'), action: 'addToWorkspace' });
 		}
 
 		let suffix;
@@ -537,28 +538,28 @@ export class DeepLinkService implements Disposable {
 				break;
 		}
 
-		openOptions.push(createQuickPickSeparator(), { label: 'Cancel' });
+		openOptions.push(createQuickPickSeparator(), { label: t('git.cancel', 'Cancel') });
 		const openLocationResult = await window.showQuickPick(openOptions, {
-			title: `Locating Repository${suffix}`,
-			placeHolder: `Please choose where to open the repository ${
-				openType === 'clone' ? 'after cloning' : openType
-			}`,
+			title: `${t('git.locatingRepository', 'Locating Repository')}${suffix}`,
+			placeHolder: tf('git.pleaseChooseWhereToOpenRepository', {
+				context: openType === 'clone' ? t('git.afterCloning', 'after cloning') : openType,
+			}, `Please choose where to open the repository ${openType === 'clone' ? 'after cloning' : openType}`),
 		});
 
 		return openLocationResult?.action;
 	}
 
 	private async showAddRemotePrompt(remoteUrl: string, existingRemoteNames: string[]): Promise<string | undefined> {
-		const add: QuickPickItem = { label: 'Add Remote' };
-		const cancel: QuickPickItem = { label: 'Cancel' };
+		const add: QuickPickItem = { label: t('git.addRemote', 'Add Remote') };
+		const cancel: QuickPickItem = { label: t('git.cancel', 'Cancel') };
 		const result = await window.showQuickPick([add, cancel], {
-			title: `Locating Remote`,
-			placeHolder: `Unable to find remote for '${remoteUrl}', would you like to add a new remote?`,
+			title: t('git.locatingRemote', 'Locating Remote'),
+			placeHolder: tf('git.unableToFindRemote', { remoteUrl: remoteUrl }, `Unable to find remote for '${remoteUrl}', would you like to add a new remote?`),
 		});
 		if (result !== add) return undefined;
 
 		const remoteName = await window.showInputBox({
-			prompt: 'Enter a name for the remote',
+			prompt: t('git.enterNameForRemote', 'Enter a name for the remote'),
 			value: getMaybeRemoteNameFromRemoteUrl(remoteUrl),
 			validateInput: value => {
 				if (!value) return 'A name is required';
@@ -595,7 +596,9 @@ export class DeepLinkService implements Disposable {
 						{
 							cancellable: true,
 							location: ProgressLocation.Notification,
-							title: `Opening ${deepLinkTypeToString(targetType ?? DeepLinkType.Repository)} link...`,
+							title: tf('git.openingLink', {
+								type: deepLinkTypeToString(targetType ?? DeepLinkType.Repository),
+							}, `Opening ${deepLinkTypeToString(targetType ?? DeepLinkType.Repository)} link...`),
 						},
 						(progress, token) => {
 							progress.report({ increment: 0 });
@@ -688,7 +691,7 @@ export class DeepLinkService implements Disposable {
 				case DeepLinkServiceState.PlanCheck: {
 					if (targetType == null) {
 						action = DeepLinkServiceAction.DeepLinkErrored;
-						message = 'No link type provided.';
+						message = t('git.noLinkTypeProvided', 'No link type provided.');
 						break;
 					}
 					if (!PaidDeepLinkTypes.includes(targetType)) {
@@ -818,8 +821,8 @@ export class DeepLinkService implements Disposable {
 
 					if (matchingLocalRepoPaths.length > 0) {
 						chosenRepoPath = await window.showQuickPick(
-							[...matchingLocalRepoPaths, 'Choose a different location'],
-							{ placeHolder: 'Matching repository found. Choose a location to open it.' },
+							[...matchingLocalRepoPaths, t('git.chooseDifferentLocation', 'Choose a different location')],
+							{ placeHolder: t('git.matchingRepositoryFound', 'Matching repository found. Choose a location to open it.') },
 						);
 
 						if (chosenRepoPath == null) {
@@ -855,9 +858,10 @@ export class DeepLinkService implements Disposable {
 					if (this._context.repoOpenUri == null) {
 						this._context.repoOpenUri = (
 							await window.showOpenDialog({
-								title: `Choose a ${repoOpenType === 'workspace' ? 'workspace' : 'folder'} to ${
-									repoOpenType === 'clone' ? 'clone the repository to' : 'open the repository'
-								}`,
+								title: tf('git.chooseWorkspaceOrFolder', {
+									type: repoOpenType === 'workspace' ? t('git.workspace', 'workspace') : t('git.folder', 'folder'),
+									action: repoOpenType === 'clone' ? t('git.cloneTheRepositoryTo', 'clone the repository to') : t('git.openTheRepository', 'open the repository'),
+								}, `Choose a ${repoOpenType === 'workspace' ? 'workspace' : 'folder'} to ${repoOpenType === 'clone' ? 'clone the repository to' : 'open the repository'}`),
 								canSelectFiles: repoOpenType === 'workspace',
 								canSelectFolders: repoOpenType !== 'workspace',
 								canSelectMany: false,
@@ -1516,7 +1520,7 @@ export class DeepLinkService implements Disposable {
 							lhs: prBaseRef,
 							rhs: prHeadRef,
 						},
-						{ title: `Changes in Pull Request ${prTitle ? `"${prTitle}"` : `#${prId}`}` },
+						{ title: tf('git.changesInPullRequest', { pr: prTitle ? `"${prTitle}"` : `#${prId}` }, `Changes in Pull Request ${prTitle ? `"${prTitle}"` : `#${prId}`}`) },
 					);
 					action = DeepLinkServiceAction.DeepLinkResolved;
 					break;

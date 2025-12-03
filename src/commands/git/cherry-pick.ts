@@ -13,6 +13,7 @@ import { showGitErrorMessage } from '../../messages';
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { executeCommand } from '../../system/-webview/command';
+import { t } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type {
@@ -55,7 +56,7 @@ type CherryPickStepState<T extends State = State> = ExcludeSome<StepState<T>, 'r
 export class CherryPickGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: CherryPickGitCommandArgs) {
 		super(container, 'cherry-pick', 'cherry-pick', 'Cherry Pick', {
-			description: 'integrates changes from specified commits into the current branch',
+			description: t('git.cherryPickDescription', 'integrates changes from specified commits into the current branch'),
 		});
 
 		let counter = 0;

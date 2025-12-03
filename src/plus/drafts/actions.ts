@@ -1,3 +1,4 @@
+import { t } from '../../system/i18n';
 import type { MessageItem } from 'vscode';
 import { window } from 'vscode';
 import { Container } from '../../container';
@@ -9,10 +10,10 @@ type ShowCreateOrOpen = ShowCreateDraft | ShowViewDraft;
 
 export async function showPatchesView(createOrOpen: ShowCreateOrOpen, options?: WebviewViewShowOptions): Promise<void> {
 	if (!configuration.get('cloudPatches.enabled')) {
-		const confirm: MessageItem = { title: 'Enable' };
-		const cancel: MessageItem = { title: 'Cancel', isCloseAffordance: true };
+		const confirm: MessageItem = { title: t('common.enable', 'Enable') };
+		const cancel: MessageItem = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 		const result = await window.showInformationMessage(
-			'Cloud Patches are currently disabled. Would you like to enable them?',
+			t('drafts.cloudPatchesCurrentlyDisabled', 'Cloud Patches are currently disabled. Would you like to enable them?'),
 			{ modal: true },
 			confirm,
 			cancel,

@@ -9,6 +9,7 @@ import { showReferencePicker } from '../../quickpicks/referencePicker';
 import { setContext } from '../../system/-webview/context';
 import { gate } from '../../system/decorators/gate';
 import { debug, log } from '../../system/decorators/log';
+import { t } from '../../system/i18n';
 import { weakEvent } from '../../system/event';
 import { debounce } from '../../system/function/debounce';
 import { Logger } from '../../system/logger';
@@ -71,7 +72,10 @@ export class LineHistoryTrackerNode extends SubscribeableViewNode<
 			if (!this.hasUri) {
 				this.view.description = this.view.grouped ? this.view.groupedLabel : undefined;
 
-				this.view.message = 'There are no editors open that can provide line history information.';
+				this.view.message = t(
+					'views.noEditorsForLineHistory',
+					'There are no editors open that can provide line history information.',
+				);
 				return [];
 			}
 
@@ -79,7 +83,7 @@ export class LineHistoryTrackerNode extends SubscribeableViewNode<
 			const editorContents = this._editorContents;
 
 			if (selection == null) {
-				this.view.message = 'There was no selection provided for line history.';
+				this.view.message = t('views.noSelectionForLineHistory', 'There was no selection provided for line history.');
 				this.view.description = `${this.view.groupedLabel ? `${this.view.groupedLabel} \u2022 ` : ''}${
 					this.uri.fileName
 				}${

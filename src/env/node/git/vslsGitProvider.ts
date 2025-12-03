@@ -1,3 +1,4 @@
+import { t } from '../../../system/i18n';
 import { Uri } from 'vscode';
 import { Schemes } from '../../../constants';
 import { Container } from '../../../container';
@@ -52,7 +53,7 @@ export class VslsGit extends Git {
 export class VslsGitProvider extends LocalGitProvider {
 	override readonly descriptor: GitProviderDescriptor = {
 		id: 'vsls',
-		name: 'Live Share',
+		name: t('git.liveShare', 'Live Share'),
 		virtual: false,
 	};
 	override readonly supportedSchemes = new Set<string>([Schemes.Vsls, Schemes.VslsScc]);

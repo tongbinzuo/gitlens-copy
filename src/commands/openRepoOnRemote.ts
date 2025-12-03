@@ -5,6 +5,7 @@ import { RemoteResourceType } from '../git/models/remoteResource';
 import { showGenericErrorMessage } from '../messages';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command, executeCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -46,8 +47,8 @@ export class OpenRepoOnRemoteCommand extends ActiveEditorCommand {
 				gitUri,
 				editor,
 				args?.clipboard
-					? 'Choose which repository to copy the url from'
-					: 'Choose which repository to open on remote',
+					? t('git.chooseRepositoryToCopyUrl', 'Choose which repository to copy the url from')
+					: t('git.chooseRepositoryToOpenOnRemote', 'Choose which repository to open on remote'),
 			)
 		)?.path;
 		if (!repoPath) return;
@@ -63,7 +64,7 @@ export class OpenRepoOnRemoteCommand extends ActiveEditorCommand {
 			}));
 		} catch (ex) {
 			Logger.error(ex, 'OpenRepoOnRemoteCommand');
-			void showGenericErrorMessage('Unable to open repository on remote provider');
+			void showGenericErrorMessage(t('git.unableToOpenRepositoryOnRemote', 'Unable to open repository on remote provider'));
 		}
 	}
 }

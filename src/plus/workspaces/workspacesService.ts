@@ -9,6 +9,7 @@ import { showRepositoriesPicker } from '../../quickpicks/repositoryPicker';
 import type { OpenWorkspaceLocation } from '../../system/-webview/vscode/workspaces';
 import { openWorkspace } from '../../system/-webview/vscode/workspaces';
 import { log } from '../../system/decorators/log';
+import { t, tf } from '../../system/i18n';
 import { normalizePath } from '../../system/path';
 import { getSettledValue } from '../../system/promise';
 import type { SubscriptionChangeEvent } from '../gk/subscriptionService';
@@ -93,7 +94,7 @@ export class WorkspacesService implements Disposable {
 		if (subscription?.account == null) {
 			return {
 				cloudWorkspaces: undefined,
-				cloudWorkspaceInfo: 'Please sign in to use cloud workspaces.',
+				cloudWorkspaceInfo: t('workspaces.pleaseSignIn'),
 			};
 		}
 
@@ -108,7 +109,7 @@ export class WorkspacesService implements Disposable {
 		} catch {
 			return {
 				cloudWorkspaces: undefined,
-				cloudWorkspaceInfo: 'Failed to load cloud workspaces.',
+				cloudWorkspaceInfo: t('workspaces.failedToLoadCloudWorkspaces'),
 			};
 		}
 
@@ -157,7 +158,7 @@ export class WorkspacesService implements Disposable {
 			cloudWorkspaces: cloudWorkspaces,
 			cloudWorkspaceInfo:
 				filteredSharedWorkspaceCount > 0
-					? `${filteredSharedWorkspaceCount} shared workspaces hidden - upgrade to GitLens Pro to access.`
+					? tf('workspaces.sharedWorkspacesHidden', { count: filteredSharedWorkspaceCount })
 					: undefined,
 		};
 	}
@@ -307,17 +308,17 @@ export class WorkspacesService implements Disposable {
 		const repositoriesToAdd = repositories.filter(r => !currentWorkspaceRepositoryIdMap.has(r.id));
 		if (repositoriesToAdd.length === 0) {
 			if (options?.force) {
-				void window.showInformationMessage('No new repositories found to add.', { modal: true });
+				void window.showInformationMessage(t('workspaces.noNewRepositoriesFoundToAdd', 'No new repositories found to add.'), { modal: true });
 			}
 			return;
 		}
 		let chosenRepoPaths: string[] = [];
 		if (!options?.force && this._currentWorkspaceAutoAddSetting === 'prompt') {
-			const add = { title: 'Add...' };
-			const change = { title: 'Change Auto-Add Behavior...' };
-			const cancel = { title: 'Cancel', isCloseAffordance: true };
+			const add = { title: t('workspaces.addRepositories') };
+			const change = { title: t('workspaces.changeAutoAddSetting') };
+			const cancel = { title: t('common.cancel'), isCloseAffordance: true };
 			const addChoice = await window.showInformationMessage(
-				'New repositories found in the linked Cloud workspace. Would you like to add them to the current VS Code workspace?',
+				t('workspaces.newRepositoriesFound'),
 				add,
 				change,
 				cancel,
@@ -333,8 +334,8 @@ export class WorkspacesService implements Disposable {
 		if (options?.force || this._currentWorkspaceAutoAddSetting === 'prompt') {
 			const pick = await showRepositoriesPicker(
 				this.container,
-				'Add Repositories to Workspace',
-				'Choose which repositories to add to the current workspace',
+				t('workspaces.addRepositoriesToWorkspace'),
+				t('workspaces.chooseRepositoriesCurrentWorkspace'),
 				repositoriesToAdd,
 				{ excludeWorktrees: true },
 			);
@@ -349,7 +350,7 @@ export class WorkspacesService implements Disposable {
 		void window.withProgress(
 			{
 				location: ProgressLocation.Notification,
-				title: `Adding new repositories from linked cloud workspace...`,
+				title: t('workspaces.addingNewRepositories'),
 				cancellable: false,
 			},
 			() => {
@@ -384,7 +385,7 @@ export class WorkspacesService implements Disposable {
 	private async getRepositoriesInParentFolder(cancellation?: CancellationToken): Promise<Repository[] | undefined> {
 		const parentUri = (
 			await window.showOpenDialog({
-				title: `Choose a folder containing repositories for this workspace`,
+				title: t('workspaces.chooseFolderContainingRepos'),
 				canSelectFiles: false,
 				canSelectFolders: true,
 				canSelectMany: false,
@@ -454,7 +455,7 @@ export class WorkspacesService implements Disposable {
 			if (repoLocatedUri == null) {
 				repoLocatedUri = (
 					await window.showOpenDialog({
-						title: `Choose a location for ${descriptor.name}`,
+						title: tf('workspaces.chooseLocationForRepo', { repoName: descriptor.name }),
 						canSelectFiles: false,
 						canSelectFolders: true,
 						canSelectMany: false,
@@ -513,9 +514,9 @@ export class WorkspacesService implements Disposable {
 	@log({ args: false })
 	async createCloudWorkspace(options?: { repos?: Repository[] }): Promise<void> {
 		const input = window.createInputBox();
-		input.title = 'Create Cloud Workspace';
+		input.title = t('workspaces.createCloudWorkspace');
 		const quickpick = window.createQuickPick();
-		quickpick.title = 'Create Cloud Workspace';
+		quickpick.title = t('workspaces.createCloudWorkspace');
 		const quickpickLabelToProviderType: Record<string, CloudWorkspaceProviderInputType> = {
 			GitHub: CloudWorkspaceProviderInputType.GitHub,
 			'GitHub Enterprise': CloudWorkspaceProviderInputType.GitHubEnterprise,
@@ -542,10 +543,7 @@ export class WorkspacesService implements Disposable {
 			for (const repo of options.repos) {
 				const repoRemotes = await repo.git.remotes.getRemotes({ filter: r => r.domain === 'github.com' });
 				if (repoRemotes.length === 0) {
-					await window.showErrorMessage(
-						`Only GitHub is supported for this operation. Please ensure all open repositories are hosted on GitHub.`,
-						{ modal: true },
-					);
+					await window.showErrorMessage(t('workspaces.onlyGitHubSupported'), { modal: true });
 					return;
 				}
 			}
@@ -560,7 +558,7 @@ export class WorkspacesService implements Disposable {
 					input.onDidAccept(() => {
 						const value = input.value.trim();
 						if (!value) {
-							input.validationMessage = 'Please enter a non-empty name for the workspace';
+							input.validationMessage = t('workspaces.workspaceNameRequired');
 							return;
 						}
 
@@ -568,8 +566,8 @@ export class WorkspacesService implements Disposable {
 					}),
 				);
 
-				input.placeholder = 'Please enter a name for the new workspace';
-				input.prompt = 'Enter your workspace name';
+				input.placeholder = t('workspaces.enterWorkspaceName');
+				input.prompt = t('workspaces.enterWorkspaceNamePrompt');
 				input.show();
 			});
 
@@ -581,7 +579,7 @@ export class WorkspacesService implements Disposable {
 					input.onDidAccept(() => {
 						const value = input.value.trim();
 						if (!value) {
-							input.validationMessage = 'Please enter a non-empty description for the workspace';
+							input.validationMessage = t('workspaces.workspaceDescriptionRequired');
 							return;
 						}
 
@@ -590,9 +588,9 @@ export class WorkspacesService implements Disposable {
 				);
 
 				input.value = '';
-				input.title = 'Create Workspace';
-				input.placeholder = 'Please enter a description for the new workspace';
-				input.prompt = 'Enter your workspace description';
+				input.title = t('workspaces.createWorkspace');
+				input.placeholder = t('workspaces.enterWorkspaceDescription');
+				input.prompt = t('workspaces.enterWorkspaceDescriptionPrompt');
 				input.show();
 			});
 
@@ -609,7 +607,7 @@ export class WorkspacesService implements Disposable {
 						}),
 					);
 
-					quickpick.placeholder = 'Please select a provider for the new workspace';
+					quickpick.placeholder = t('workspaces.selectProvider');
 					quickpick.items = Object.keys(quickpickLabelToProviderType).map(label => ({ label: label }));
 					quickpick.canSelectMany = false;
 					quickpick.show();
@@ -628,7 +626,7 @@ export class WorkspacesService implements Disposable {
 						input.onDidAccept(() => {
 							const value = input.value.trim();
 							if (!value) {
-								input.validationMessage = 'Please enter a non-empty host URL for the workspace';
+								input.validationMessage = t('workspaces.hostUrlRequired');
 								return;
 							}
 
@@ -637,8 +635,8 @@ export class WorkspacesService implements Disposable {
 					);
 
 					input.value = '';
-					input.placeholder = 'Please enter a host URL for the new workspace';
-					input.prompt = 'Enter your workspace host URL';
+					input.placeholder = t('workspaces.enterHostUrl');
+					input.prompt = t('workspaces.enterHostUrlPrompt');
 					input.show();
 				});
 
@@ -649,21 +647,20 @@ export class WorkspacesService implements Disposable {
 				azureOrganizationName = await new Promise<string | undefined>(resolve => {
 					disposables.push(
 						input.onDidHide(() => resolve(undefined)),
-						input.onDidAccept(() => {
-							const value = input.value.trim();
-							if (!value) {
-								input.validationMessage =
-									'Please enter a non-empty organization name for the workspace';
-								return;
-							}
+					input.onDidAccept(() => {
+						const value = input.value.trim();
+						if (!value) {
+							input.validationMessage = t('workspaces.organizationNameRequired');
+							return;
+						}
 
-							resolve(value);
-						}),
-					);
+						resolve(value);
+					}),
+				);
 
-					input.value = '';
-					input.placeholder = 'Please enter an organization name for the new workspace';
-					input.prompt = 'Enter your workspace organization name';
+				input.value = '';
+				input.placeholder = t('workspaces.enterOrganizationName');
+				input.prompt = t('workspaces.enterOrganizationNamePrompt');
 					input.show();
 				});
 
@@ -675,7 +672,7 @@ export class WorkspacesService implements Disposable {
 						input.onDidAccept(() => {
 							const value = input.value.trim();
 							if (!value) {
-								input.validationMessage = 'Please enter a non-empty project name for the workspace';
+								input.validationMessage = t('workspaces.projectNameRequired');
 								return;
 							}
 
@@ -684,8 +681,8 @@ export class WorkspacesService implements Disposable {
 					);
 
 					input.value = '';
-					input.placeholder = 'Please enter a project name for the new workspace';
-					input.prompt = 'Enter your workspace project name';
+					input.placeholder = t('workspaces.enterProjectName');
+					input.prompt = t('workspaces.enterProjectNamePrompt');
 					input.show();
 				});
 
@@ -757,12 +754,12 @@ export class WorkspacesService implements Disposable {
 	@log()
 	async deleteCloudWorkspace(workspaceId: string): Promise<void> {
 		const confirmation = await window.showWarningMessage(
-			`Are you sure you want to delete this workspace? This cannot be undone.`,
+			t('workspaces.deleteWorkspaceConfirm'),
 			{ modal: true },
-			{ title: 'Confirm' },
-			{ title: 'Cancel', isCloseAffordance: true },
+			{ title: t('common.confirm') },
+			{ title: t('common.cancel'), isCloseAffordance: true },
 		);
-		if (confirmation == null || confirmation.title === 'Cancel') return;
+		if (confirmation == null || confirmation.title === t('common.cancel')) return;
 		try {
 			const response = await this._api.deleteWorkspace(workspaceId);
 			if (response?.data?.delete_project?.id === workspaceId) {
@@ -811,14 +808,14 @@ export class WorkspacesService implements Disposable {
 		if (!options?.repos) {
 			let validRepos = await this.filterReposForProvider(this.container.git.openRepositories, workspace.provider);
 			validRepos = await this.filterReposForCloudWorkspace(validRepos, workspaceId);
-			const choices: {
+			const 			choices: {
 				label: string;
 				description?: string;
 				choice: 'currentWindow' | 'parentFolder';
 				picked?: boolean;
 			}[] = [
 				{
-					label: 'Choose repositories from a folder',
+					label: t('workspaces.chooseRepositoriesFromFolder'),
 					description: undefined,
 					choice: 'parentFolder',
 				},
@@ -826,7 +823,7 @@ export class WorkspacesService implements Disposable {
 
 			if (validRepos.length > 0) {
 				choices.unshift({
-					label: 'Choose repositories from the current window',
+					label: t('workspaces.chooseRepositoriesFromWindow'),
 					description: undefined,
 					choice: 'currentWindow',
 				});
@@ -835,7 +832,7 @@ export class WorkspacesService implements Disposable {
 			choices[0].picked = true;
 
 			const repoChoice = await window.showQuickPick(choices, {
-				placeHolder: 'Choose repositories from the current window or a folder',
+				placeHolder: t('workspaces.chooseRepositoriesPlaceholder'),
 				ignoreFocusOut: true,
 			});
 
@@ -845,7 +842,7 @@ export class WorkspacesService implements Disposable {
 				await window.withProgress(
 					{
 						location: ProgressLocation.Notification,
-						title: `Finding repositories to add to the workspace...`,
+						title: t('workspaces.findingRepositories'),
 						cancellable: true,
 					},
 					async (_progress, token) => {
@@ -853,7 +850,7 @@ export class WorkspacesService implements Disposable {
 						if (foundRepos == null) return;
 						if (foundRepos.length === 0) {
 							if (!options?.suppressNotifications) {
-								void window.showInformationMessage(`No repositories found in the chosen folder.`, {
+								void window.showInformationMessage(t('workspaces.noRepositoriesInFolder'), {
 									modal: true,
 								});
 							}
@@ -865,7 +862,7 @@ export class WorkspacesService implements Disposable {
 						if (validRepos.length === 0) {
 							if (!options?.suppressNotifications) {
 								void window.showInformationMessage(
-									`No matching repositories found for provider ${workspace.provider}.`,
+									tf('workspaces.noMatchingRepositories', { provider: workspace.provider }),
 									{
 										modal: true,
 									},
@@ -878,12 +875,9 @@ export class WorkspacesService implements Disposable {
 						validRepos = await this.filterReposForCloudWorkspace(validRepos, workspaceId);
 						if (validRepos.length === 0) {
 							if (!options?.suppressNotifications) {
-								void window.showInformationMessage(
-									`All possible repositories are already in this workspace.`,
-									{
-										modal: true,
-									},
-								);
+								void window.showInformationMessage(t('workspaces.allRepositoriesInWorkspace'), {
+									modal: true,
+								});
 							}
 						}
 					},
@@ -892,8 +886,8 @@ export class WorkspacesService implements Disposable {
 
 			const pick = await showRepositoriesPicker(
 				this.container,
-				'Add Repositories to Workspace',
-				'Choose which repositories to add to the workspace',
+				t('workspaces.addRepositoriesToWorkspace'),
+				t('workspaces.chooseRepositoriesWorkspace'),
 				validRepos,
 				{ excludeWorktrees: true },
 			);
@@ -927,7 +921,7 @@ export class WorkspacesService implements Disposable {
 		await window.withProgress(
 			{
 				location: ProgressLocation.Notification,
-				title: `Adding repositories to workspace ${workspace.name}...`,
+				title: tf('workspaces.addingRepositories', { workspaceName: workspace.name }),
 				cancellable: false,
 			},
 			async () => {
@@ -976,12 +970,12 @@ export class WorkspacesService implements Disposable {
 		if (workspace == null) return;
 
 		const confirmation = await window.showWarningMessage(
-			`Are you sure you want to remove ${descriptor.name} from this workspace? This cannot be undone.`,
+			tf('workspaces.removeRepoConfirm', { repoName: descriptor.name }),
 			{ modal: true },
-			{ title: 'Confirm' },
-			{ title: 'Cancel', isCloseAffordance: true },
+			{ title: t('common.confirm') },
+			{ title: t('common.cancel'), isCloseAffordance: true },
 		);
-		if (confirmation == null || confirmation.title === 'Cancel') return;
+		if (confirmation == null || confirmation.title === t('common.cancel')) return;
 		try {
 			const response = await this._api.removeReposFromWorkspace(workspaceId, [
 				{ owner: descriptor.provider_organization_id, repoName: descriptor.name },
@@ -1121,10 +1115,7 @@ export class WorkspacesService implements Disposable {
 		const workspaceRepositoriesByName = await workspace.getRepositoriesByName();
 
 		if (workspaceRepositoriesByName.size === 0) {
-			void window.showErrorMessage(
-				'No repositories in this workspace could be found locally. Please locate at least one repository.',
-				{ modal: true },
-			);
+			void window.showErrorMessage(t('workspaces.noRepositoriesLocated'), { modal: true });
 			return;
 		}
 
@@ -1138,21 +1129,21 @@ export class WorkspacesService implements Disposable {
 
 		if (workspaceFolderPaths.length < repoDescriptors.length) {
 			const confirmation = await window.showWarningMessage(
-				`Some repositories in this workspace could not be located locally. Do you want to continue?`,
+				t('workspaces.someReposNotLocated'),
 				{ modal: true },
-				{ title: 'Continue' },
-				{ title: 'Cancel', isCloseAffordance: true },
+				{ title: t('common.continue') },
+				{ title: t('common.cancel'), isCloseAffordance: true },
 			);
-			if (confirmation == null || confirmation.title === 'Cancel') return;
+			if (confirmation == null || confirmation.title === t('common.cancel')) return;
 		}
 
 		// Have the user choose a name and location for the new workspace file
 		const newWorkspaceUri = await window.showSaveDialog({
 			defaultUri: Uri.file(`${workspace.name}.code-workspace`),
 			filters: {
-				'Code Workspace': ['code-workspace'],
+				[t('workspaces.codeWorkspace')]: ['code-workspace'],
 			},
-			title: 'Choose a location for the new code workspace file',
+			title: t('workspaces.chooseWorkspaceFileLocation'),
 		});
 
 		if (newWorkspaceUri == null) return;
@@ -1169,7 +1160,7 @@ export class WorkspacesService implements Disposable {
 		);
 
 		if (!created) {
-			void window.showErrorMessage('Could not create the new workspace file. Check logs for details');
+			void window.showErrorMessage(t('messages.couldNotCreateWorkspace'));
 			return;
 		}
 
@@ -1177,11 +1168,11 @@ export class WorkspacesService implements Disposable {
 
 		type LocationMessageItem = MessageItem & { location?: OpenWorkspaceLocation };
 
-		const openNewWindow: LocationMessageItem = { title: 'Open in New Window', location: 'newWindow' };
-		const openCurrent: LocationMessageItem = { title: 'Open in Current Window', location: 'currentWindow' };
-		const cancel: LocationMessageItem = { title: 'Cancel', isCloseAffordance: true } as const;
+		const openNewWindow: LocationMessageItem = { title: t('workspaces.openInNewWindow'), location: 'newWindow' };
+		const openCurrent: LocationMessageItem = { title: t('workspaces.openInCurrentWindow'), location: 'currentWindow' };
+		const cancel: LocationMessageItem = { title: t('common.cancel'), isCloseAffordance: true } as const;
 		const result = await window.showInformationMessage(
-			`Workspace file created for ${workspace.name}. Would you like to open it now?`,
+			tf('workspaces.workspaceFileCreated', { workspaceName: workspace.name }),
 			{ modal: true },
 			openNewWindow,
 			openCurrent,
@@ -1210,26 +1201,25 @@ export class WorkspacesService implements Disposable {
 
 		const autoAddOptions: QuickPickItemWithOption[] = [
 			{
-				label: 'Add on Workspace (Window) Open',
-				description: this._currentWorkspaceAutoAddSetting === 'enabled' ? 'current' : undefined,
+				label: t('workspaces.addOnWorkspaceOpen'),
+				description: this._currentWorkspaceAutoAddSetting === 'enabled' ? t('workspaces.current') : undefined,
 				option: 'enabled',
 			},
 			{
-				label: 'Prompt on Workspace (Window) Open',
-				description: this._currentWorkspaceAutoAddSetting === 'prompt' ? 'current' : undefined,
+				label: t('workspaces.promptOnWorkspaceOpen'),
+				description: this._currentWorkspaceAutoAddSetting === 'prompt' ? t('workspaces.current') : undefined,
 				option: 'prompt',
 			},
 			{
-				label: 'Never',
-				description: this._currentWorkspaceAutoAddSetting === 'disabled' ? 'current' : undefined,
+				label: t('workspaces.never'),
+				description: this._currentWorkspaceAutoAddSetting === 'disabled' ? t('workspaces.current') : undefined,
 				option: 'disabled',
 			},
 		];
 
 		const newWorkspaceAutoAddOption = await window.showQuickPick<QuickPickItemWithOption>(autoAddOptions, {
-			placeHolder:
-				'Choose the behavior of automatically adding missing repositories to the current VS Code workspace',
-			title: 'Linked Workspace: Automatically Add Repositories',
+			placeHolder: t('workspaces.chooseAutoAddBehavior'),
+			title: t('workspaces.chooseAutoAddBehavior'),
 		});
 		if (newWorkspaceAutoAddOption?.option == null) return defaultOption;
 
@@ -1252,27 +1242,27 @@ export class WorkspacesService implements Disposable {
 		if (workspace == null) return;
 		if (workspace.localPath == null) {
 			const create = await window.showInformationMessage(
-				`The workspace file for ${workspace.name} has not been created. Would you like to create it now?`,
+				tf('workspaces.workspaceFileNotCreated', { workspaceName: workspace.name }),
 				{ modal: true },
-				{ title: 'Create' },
-				{ title: 'Cancel', isCloseAffordance: true },
+				{ title: t('common.create') },
+				{ title: t('common.cancel'), isCloseAffordance: true },
 			);
 
-			if (create == null || create.title === 'Cancel') return;
+			if (create == null || create.title === t('common.cancel')) return;
 			return void this.saveAsCodeWorkspaceFile(workspaceId);
 		}
 
 		let openLocation: OpenWorkspaceLocation = options?.location === 'currentWindow' ? 'currentWindow' : 'newWindow';
 		if (!options?.location) {
 			const openLocationChoice = await window.showInformationMessage(
-				`How would you like to open the workspace file for ${workspace.name}?`,
+				tf('workspaces.howToOpenWorkspace', { workspaceName: workspace.name }),
 				{ modal: true },
-				{ title: 'Open in New Window', location: 'newWindow' as const },
-				{ title: 'Open in Current Window', location: 'currentWindow' as const },
-				{ title: 'Cancel', isCloseAffordance: true },
+				{ title: t('workspaces.openInNewWindow'), location: 'newWindow' as const },
+				{ title: t('workspaces.openInCurrentWindow'), location: 'currentWindow' as const },
+				{ title: t('common.cancel'), isCloseAffordance: true },
 			);
 
-			if (openLocationChoice == null || openLocationChoice.title === 'Cancel') return;
+			if (openLocationChoice == null || openLocationChoice.title === t('common.cancel')) return;
 			openLocation = openLocationChoice.location ?? 'newWindow';
 		}
 
@@ -1280,13 +1270,13 @@ export class WorkspacesService implements Disposable {
 			await this._sharedStorage?.removeCloudWorkspaceCodeWorkspaceFile(workspace.id);
 			workspace.setLocalPath(undefined);
 			const locateChoice = await window.showInformationMessage(
-				`The workspace file for ${workspace.name} could not be found. Would you like to locate it now?`,
+				tf('workspaces.workspaceFileNotFound', { workspaceName: workspace.name }),
 				{ modal: true },
-				{ title: 'Locate' },
-				{ title: 'Cancel', isCloseAffordance: true },
+				{ title: t('workspaces.locate') },
+				{ title: t('common.cancel'), isCloseAffordance: true },
 			);
 
-			if (locateChoice?.title !== 'Locate') return;
+			if (locateChoice?.title !== t('workspaces.locate')) return;
 			const newPath = (
 				await window.showOpenDialog({
 					defaultUri: Uri.file(workspace.localPath),
@@ -1294,9 +1284,9 @@ export class WorkspacesService implements Disposable {
 					canSelectFolders: false,
 					canSelectMany: false,
 					filters: {
-						'Code Workspace': ['code-workspace'],
+						[t('workspaces.codeWorkspace')]: ['code-workspace'],
 					},
-					title: 'Locate the workspace file',
+					title: t('workspaces.locateWorkspaceFile'),
 				})
 			)?.[0]?.fsPath;
 

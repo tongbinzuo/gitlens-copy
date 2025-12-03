@@ -3,6 +3,7 @@ import { RemoteResourceType } from '../git/models/remoteResource';
 import type { GitRevisionRangeNotation } from '../git/models/revision';
 import { showGenericErrorMessage } from '../messages';
 import { command, executeCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { GlCommandBase } from './commandBase';
 import type { CommandContext } from './commandContext';
@@ -71,7 +72,7 @@ export class OpenComparisonOnRemoteCommand extends GlCommandBase {
 			}));
 		} catch (ex) {
 			Logger.error(ex, 'OpenComparisonOnRemoteCommand');
-			void showGenericErrorMessage('Unable to open comparison on remote provider');
+			void showGenericErrorMessage(t('git.unableToOpenComparisonOnRemote', 'Unable to open comparison on remote provider'));
 		}
 	}
 }

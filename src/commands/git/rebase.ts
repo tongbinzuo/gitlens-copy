@@ -15,6 +15,7 @@ import { createDirectiveQuickPickItem, Directive } from '../../quickpicks/items/
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { executeCommand } from '../../system/-webview/command';
+import { t, tf } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import { pluralize } from '../../system/string';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
@@ -61,8 +62,10 @@ type RebaseStepState<T extends State = State> = ExcludeSome<StepState<T>, 'repo'
 export class RebaseGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: RebaseGitCommandArgs) {
 		super(container, 'rebase', 'rebase', 'Rebase', {
-			description:
+			description: t(
+				'git.rebaseDescription',
 				'integrates changes from a specified branch into the current branch, by changing the base of the branch and reapplying the commits on top',
+			),
 		});
 
 		let counter = 0;
@@ -290,7 +293,7 @@ export class RebaseGitCommand extends QuickCommand<State> {
 
 		const items: FlagsQuickPickItem<Flags>[] = [
 			createFlagsQuickPickItem<Flags>(state.flags, ['--interactive'], {
-				label: `Interactive ${this.title}`,
+				label: tf('git.interactiveRebase', { title: this.title }, `Interactive ${this.title}`),
 				description: '--interactive',
 				detail: `Will interactively update ${getReferenceLabel(context.branch, {
 					label: false,
@@ -334,11 +337,11 @@ export class RebaseGitCommand extends QuickCommand<State> {
 					1,
 					conflict == null
 						? createDirectiveQuickPickItem(Directive.Noop, false, {
-								label: 'No Conflicts Detected',
+								label: t('git.noConflictsDetected', 'No Conflicts Detected'),
 								iconPath: new ThemeIcon('check'),
 							})
 						: createDirectiveQuickPickItem(Directive.Noop, false, {
-								label: 'Conflicts Detected',
+								label: t('git.conflictsDetected', 'Conflicts Detected'),
 								detail: `Will result in ${pluralize(
 									'conflicting file',
 									conflict.files.length,
@@ -356,7 +359,7 @@ export class RebaseGitCommand extends QuickCommand<State> {
 
 			notices.push(
 				createDirectiveQuickPickItem(Directive.Noop, false, {
-					label: `$(loading~spin) \u00a0Detecting Conflicts...`,
+					label: `$(loading~spin) \u00a0${t('git.detectingConflicts', 'Detecting Conflicts...')}`,
 					// Don't use this, because the spin here causes the icon to spin incorrectly
 					//iconPath: new ThemeIcon('loading~spin'),
 				}),

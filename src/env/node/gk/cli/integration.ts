@@ -16,6 +16,7 @@ import { gate } from '../../../../system/decorators/gate';
 import { debug, log } from '../../../../system/decorators/log';
 import { Logger } from '../../../../system/logger';
 import { getLogScope, setLogScopeExit } from '../../../../system/logger.scope';
+import { t, tf } from '../../../../system/i18n';
 import { compare } from '../../../../system/version';
 import { getPlatform, isOffline, isWeb } from '../../platform';
 import { CliCommandHandlers } from './commands';
@@ -102,7 +103,7 @@ export class GkCliIntegrationProvider implements Disposable {
 		envVars.clear();
 		envVars.persistent = false;
 		envVars.replace('GK_GL_ADDR', server.ipcAddress);
-		envVars.description = 'Enables GK CLI integration';
+		envVars.description = t('git.enablesGKCLIIntegration', 'Enables GK CLI integration');
 
 		this._runningDisposable = Disposable.from(new CliCommandHandlers(this.container, server), server);
 	}
@@ -142,7 +143,7 @@ export class GkCliIntegrationProvider implements Disposable {
 			const result = await window.withProgress(
 				{
 					location: ProgressLocation.Notification,
-					title: 'Setting up the GitKraken MCP...',
+					title: t('git.settingUpGitKrakenMCP', 'Setting up the GitKraken MCP...'),
 					cancellable: false,
 				},
 				async () => {
@@ -155,10 +156,10 @@ export class GkCliIntegrationProvider implements Disposable {
 			}
 
 			if (result.usingExtensionRegistration) {
-				const learnMore = { title: 'Learn More' };
-				const confirm = { title: 'OK', isCloseAffordance: true };
+				const learnMore = { title: t('git.learnMore', 'Learn More') };
+				const confirm = { title: t('git.ok', 'OK'), isCloseAffordance: true };
 				const userResult = await window.showInformationMessage(
-					'GitKraken MCP is active in your AI chat, leveraging Git and your integrations to provide context and perform actions.',
+					t('git.gitKrakenMCPIsActive', 'GitKraken MCP is active in your AI chat, leveraging Git and your integrations to provide context and perform actions.'),
 					learnMore,
 					confirm,
 				);
@@ -191,7 +192,9 @@ export class GkCliIntegrationProvider implements Disposable {
 				}
 			} else {
 				void window.showErrorMessage(
-					`Unable to setup the GitKraken MCP: ${ex instanceof Error ? ex.message : 'Unknown error'}`,
+					tf('git.unableToSetupGitKrakenMCPWithError', {
+						error: ex instanceof Error ? ex.message : t('git.unknownErrorOccurred', 'Unknown error occurred'),
+					}, `Unable to setup the GitKraken MCP: ${ex instanceof Error ? ex.message : 'Unknown error'}`),
 				);
 			}
 		}
@@ -217,10 +220,10 @@ export class GkCliIntegrationProvider implements Disposable {
 
 		try {
 			if (isWeb) {
-				setLogScopeExit(scope, 'GitKraken MCP setup is not supported on the web');
+				setLogScopeExit(scope, t('git.gitKrakenMCPSetupNotSupportedOnWeb', 'GitKraken MCP setup is not supported on the web'));
 				throw new McpSetupError(
 					McpSetupErrorReason.WebUnsupported,
-					'GitKraken MCP setup is not supported on the web.',
+					t('git.gitKrakenMCPSetupNotSupportedOnWeb', 'GitKraken MCP setup is not supported on the web.'),
 					'web environment unsupported',
 					commandSource,
 				);
@@ -232,7 +235,7 @@ export class GkCliIntegrationProvider implements Disposable {
 			if (!usingExtensionRegistration && isHostVSCode(hostAppName) && compare(codeVersion, '1.102') < 0) {
 				throw new McpSetupError(
 					McpSetupErrorReason.VSCodeVersionUnsupported,
-					'GitKraken MCP setup requires VS Code 1.102 or later.',
+					tf('git.gitKrakenMCPSetupRequiresVSCodeVersion', { version: '1.102' }, 'GitKraken MCP setup requires VS Code 1.102 or later.'),
 					'unsupported vscode version',
 					commandSource,
 				);
@@ -330,11 +333,11 @@ export class GkCliIntegrationProvider implements Disposable {
 			try {
 				new URL(output);
 			} catch {
-				setLogScopeExit(scope, undefined, `GitKraken MCP setup failed; unexpected output from mcp install`);
+				setLogScopeExit(scope, undefined, t('git.gitKrakenMCPSetupFailedUnexpectedOutput', 'GitKraken MCP setup failed; unexpected output from mcp install'));
 				Logger.error(undefined, scope, `Unexpected output from mcp install command: ${output}`);
 				throw new McpSetupError(
 					McpSetupErrorReason.UnexpectedOutput,
-					'Unable to setup the GitKraken MCP. If this issue persists, please try adding the GitKraken MCP to your configuration manually.',
+					t('git.unableToSetupGitKrakenMCPIfIssuePersists', 'Unable to setup the GitKraken MCP. If this issue persists, please try adding the GitKraken MCP to your configuration manually.'),
 					'unexpected output from mcp install command',
 					commandSource,
 					cliVersion,
@@ -355,7 +358,7 @@ export class GkCliIntegrationProvider implements Disposable {
 				url: output,
 			};
 		} catch (ex) {
-			Logger.error(ex, scope, `Error during MCP installation: ${ex}`);
+			Logger.error(ex, scope, tf('git.errorDuringMCPInstallation', { error: String(ex) }, `Error during MCP installation: ${ex}`));
 
 			let telemetryReason: string;
 			let telemetryErrorMessage: string | undefined = ex.message;
@@ -377,7 +380,7 @@ export class GkCliIntegrationProvider implements Disposable {
 				switch (ex.reason) {
 					case CLIInstallErrorReason.UnsupportedPlatform:
 						reason = McpSetupErrorReason.CLIUnsupportedPlatform;
-						message = 'GitKraken MCP setup is not supported on this platform.';
+						message = t('git.gitKrakenMCPSetupNotSupportedOnPlatform', 'GitKraken MCP setup is not supported on this platform.');
 						telemetryReason = 'unsupported platform';
 						break;
 					case CLIInstallErrorReason.ProxyUrlFetch:
@@ -388,18 +391,17 @@ export class GkCliIntegrationProvider implements Disposable {
 					case CLIInstallErrorReason.CoreInstall:
 					case CLIInstallErrorReason.GlobalStorageDirectory:
 						reason = McpSetupErrorReason.CLILocalInstallFailed;
-						message = 'Unable to locally install the GitKraken MCP server. Please try again.';
+						message = t('git.unableToLocallyInstallMCPServer', 'Unable to locally install the GitKraken MCP server. Please try again.');
 						telemetryReason = 'local installation failed';
 						break;
 					case CLIInstallErrorReason.Offline:
 						reason = McpSetupErrorReason.Offline;
-						message =
-							'Unable to setup the GitKraken MCP server when offline. Please try again when you are online.';
+						message = t('git.unableToSetupMCPServerWhenOffline', 'Unable to setup the GitKraken MCP server when offline. Please try again when you are online.');
 						telemetryReason = 'offline';
 						break;
 					default:
 						reason = McpSetupErrorReason.CLIUnknownError;
-						message = 'Unable to setup the GitKraken MCP: Unknown error.';
+						message = t('git.unableToSetupGitKrakenMCPUnknownError', 'Unable to setup the GitKraken MCP: Unknown error.');
 						telemetryReason = 'unknown error';
 						break;
 				}
@@ -710,13 +712,16 @@ export class GkCliIntegrationProvider implements Disposable {
 			Logger.error(
 				ex,
 				scope,
-				`Failed to ${autoInstall ? 'auto-install' : 'install'} CLI: ${ex instanceof Error ? ex.message : 'Unknown error during installation'}`,
+				tf('git.failedToAutoInstallCLI', {
+					action: autoInstall ? t('git.autoInstall', 'auto-install') : t('git.install', 'install'),
+					error: ex instanceof Error ? ex.message : t('git.unknownErrorDuringInstallation', 'Unknown error during installation'),
+				}, `Failed to ${autoInstall ? 'auto-install' : 'install'} CLI: ${ex instanceof Error ? ex.message : 'Unknown error during installation'}`),
 			);
 			if (this.container.telemetry.enabled) {
 				this.container.telemetry.sendEvent('cli/install/failed', {
 					autoInstall: autoInstall ?? false,
 					attempts: cliInstallAttempts,
-					'error.message': ex instanceof Error ? ex.message : 'Unknown error',
+					'error.message': ex instanceof Error ? ex.message : t('git.unknownErrorOccurred', 'Unknown error occurred'),
 					source: source,
 				});
 			}
@@ -792,34 +797,34 @@ class CLIInstallError extends Error {
 		let message;
 		switch (reason) {
 			case CLIInstallErrorReason.UnsupportedPlatform:
-				message = 'Unsupported platform';
+				message = t('git.unsupportedPlatform', 'Unsupported platform');
 				break;
 			case CLIInstallErrorReason.ProxyUrlFetch:
-				message = 'Failed to fetch proxy URL';
+				message = t('git.failedToFetchProxyURL', 'Failed to fetch proxy URL');
 				break;
 			case CLIInstallErrorReason.ProxyUrlFormat:
-				message = 'Failed to parse proxy URL';
+				message = t('git.failedToParseProxyURL', 'Failed to parse proxy URL');
 				break;
 			case CLIInstallErrorReason.ProxyDownload:
-				message = 'Failed to download proxy';
+				message = t('git.failedToDownloadProxy', 'Failed to download proxy');
 				break;
 			case CLIInstallErrorReason.ProxyExtract:
-				message = 'Failed to extract proxy';
+				message = t('git.failedToExtractProxy', 'Failed to extract proxy');
 				break;
 			case CLIInstallErrorReason.ProxyFetch:
-				message = 'Failed to fetch proxy';
+				message = t('git.failedToFetchProxy', 'Failed to fetch proxy');
 				break;
 			case CLIInstallErrorReason.CoreInstall:
-				message = 'Failed to install core';
+				message = t('git.failedToInstallCore', 'Failed to install core');
 				break;
 			case CLIInstallErrorReason.GlobalStorageDirectory:
-				message = 'Failed to create global storage directory';
+				message = t('git.failedToCreateGlobalStorageDirectory', 'Failed to create global storage directory');
 				break;
 			case CLIInstallErrorReason.Offline:
-				message = 'Offline';
+				message = t('git.offline', 'Offline');
 				break;
 			default:
-				message = 'An unknown error occurred';
+				message = t('git.unknownErrorOccurred', 'An unknown error occurred');
 				break;
 		}
 

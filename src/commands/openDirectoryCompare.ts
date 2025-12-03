@@ -5,6 +5,7 @@ import { showGenericErrorMessage } from '../messages';
 import { showReferencePicker } from '../quickpicks/referencePicker';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { CompareResultsNode } from '../views/nodes/compareResultsNode';
 import { ActiveEditorCommand } from './commandBase';
@@ -64,15 +65,15 @@ export class OpenDirectoryCompareCommand extends ActiveEditorCommand {
 
 		try {
 			const repoPath = (
-				await getBestRepositoryOrShowPicker(this.container, uri, editor, 'Directory Compare Working Tree With')
+				await getBestRepositoryOrShowPicker(this.container, uri, editor, t('git.directoryCompareWorkingTreeWith', 'Directory Compare Working Tree With'))
 			)?.path;
 			if (!repoPath) return;
 
 			if (!args.ref1) {
 				const pick = await showReferencePicker(
 					repoPath,
-					'Directory Compare Working Tree with',
-					'Choose a branch or tag to compare with',
+					t('git.directoryCompareWorkingTreeWithTitle', 'Directory Compare Working Tree with'),
+					t('git.chooseBranchOrTagToCompare', 'Choose a branch or tag to compare with'),
 					{
 						allowedAdditionalInput: { rev: true },
 					},
@@ -86,7 +87,7 @@ export class OpenDirectoryCompareCommand extends ActiveEditorCommand {
 			void openDirectoryCompare(repoPath, args.ref1, args.ref2);
 		} catch (ex) {
 			Logger.error(ex, 'OpenDirectoryCompareCommand');
-			void showGenericErrorMessage('Unable to open directory compare');
+			void showGenericErrorMessage(t('git.unableToOpenDirectoryCompare', 'Unable to open directory compare'));
 		}
 	}
 }

@@ -5,6 +5,7 @@ import type { Container } from '../container';
 import type { AIModel, AIModelDescriptor, AIProviderDescriptorWithConfiguration } from '../plus/ai/models/model';
 import { ensureAccess } from '../plus/ai/utils/-webview/ai.utils';
 import { isSubscriptionPaidPlan } from '../plus/gk/utils/subscription.utils';
+import { t } from '../system/i18n';
 import { getQuickPickIgnoreFocusOut } from '../system/-webview/vscode';
 import { getSettledValue } from '../system/promise';
 import { createQuickPickSeparator } from './items/common';
@@ -21,12 +22,12 @@ export interface ProviderQuickPickItem extends QuickPickItem {
 
 const ClearAIKeyButton: QuickInputButton = {
 	iconPath: new ThemeIcon('trash'),
-	tooltip: 'Clear AI Key',
+	tooltip: t('git.clearAIKey', 'Clear AI Key'),
 };
 
 const ConfigureAIKeyButton: QuickInputButton = {
 	iconPath: new ThemeIcon('key'),
-	tooltip: 'Configure AI Key...',
+	tooltip: t('git.configureAIKey', 'Configure AI Key...'),
 };
 
 export async function showAIProviderPicker(
@@ -48,8 +49,8 @@ export async function showAIProviderPicker(
 
 	const quickpick = window.createQuickPick<ProviderQuickPickItem>();
 	quickpick.ignoreFocusOut = getQuickPickIgnoreFocusOut();
-	quickpick.title = 'Select AI Provider';
-	quickpick.placeholder = 'Choose an AI provider to use';
+	quickpick.title = t('git.selectAIProvider', 'Select AI Provider');
+	quickpick.placeholder = t('git.chooseAIProvider', 'Choose an AI provider to use');
 
 	const disposables: Disposable[] = [];
 
@@ -80,14 +81,14 @@ export async function showAIProviderPicker(
 						p.id === current?.provider && currentModelName
 							? `      ${currentModelName}`
 							: p.id === 'gitkraken'
-								? '      Models provided by GitKraken'
+								? `      ${t('git.modelsProvidedByGitKraken', 'Models provided by GitKraken')}`
 								: undefined,
 					buttons: !p.primary ? (p.configured ? [ClearAIKeyButton] : [ConfigureAIKeyButton]) : undefined,
 					description:
 						p.id === 'gitkraken'
 							? hasPaidPlan
-								? '  included in your plan'
-								: '  included in GitLens Pro'
+								? `  ${t('git.includedInYourPlan', 'included in your plan')}`
+								: `  ${t('git.includedInGitLensPro', 'included in GitLens Pro')}`
 							: undefined,
 				} satisfies ProviderQuickPickItem);
 			}
@@ -138,12 +139,11 @@ export async function showAIModelPicker(
 
 	const items: Array<ModelQuickPickItem | DirectiveQuickPickItem> = [];
 
-	const { t } = await import('../system/i18n');
 	if (!models.length) {
 		items.push({
 			label: t('quickpick.noModelsFound'),
 			description:
-				provider === 'ollama' ? 'Please install a model or check your Ollama server configuration' : undefined,
+				provider === 'ollama' ? t('git.pleaseInstallModelOrCheckOllama', 'Please install a model or check your Ollama server configuration') : undefined,
 			iconPath: new ThemeIcon('error'),
 			directive: Directive.Noop,
 		} satisfies ModelQuickPickItem | DirectiveQuickPickItem);
@@ -186,8 +186,8 @@ export async function showAIModelPicker(
 				}),
 			);
 
-			quickpick.title = 'Select AI Model';
-			quickpick.placeholder = 'Choose an AI model to use';
+			quickpick.title = t('git.selectAIModel', 'Select AI Model');
+			quickpick.placeholder = t('git.chooseAIModel', 'Choose an AI model to use');
 			quickpick.matchOnDescription = true;
 			quickpick.matchOnDetail = true;
 			quickpick.items = items;

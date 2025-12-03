@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { Range, Uri } from 'vscode';
 import { env } from 'vscode';
 import type { AutolinkReference, DynamicAutolinkReference } from '../../autolinks/models/autolinks';
@@ -61,7 +62,7 @@ export abstract class RemoteProvider<T extends ResourceDescriptor = ResourceDesc
 			{
 				url: this.issueLinkPattern,
 				prefix: '',
-				title: `Open Issue #<num> on ${this.name}`,
+				title: tf('git.openIssueOn', { name: this.name }, `Open Issue #<num> on ${this.name}`),
 				referenceType: 'branch',
 				alphanumeric: false,
 				ignoreCase: true,

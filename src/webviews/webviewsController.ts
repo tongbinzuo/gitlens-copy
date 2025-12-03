@@ -192,14 +192,20 @@ export class WebviewsController implements Disposable {
 
 						webviewView.title = descriptor.title;
 
-						const controller = await WebviewController.create<ID, State, SerializedState, ShowingArgs>(
-							this.container,
-							this._commandRegistrar,
-							descriptor,
-							instanceId,
-							webviewView,
-							resolveProvider,
-						);
+						let controller: WebviewController<ID, State, SerializedState, ShowingArgs>;
+						try {
+							controller = await WebviewController.create<ID, State, SerializedState, ShowingArgs>(
+								this.container,
+								this._commandRegistrar,
+								descriptor,
+								instanceId,
+								webviewView,
+								resolveProvider,
+							);
+						} catch (ex) {
+							Logger.error(ex, scope, `Failed to create view controller (${instanceId})`);
+							return;
+						}
 
 						registration.controller?.dispose();
 						registration.controller = controller;
@@ -350,14 +356,20 @@ export class WebviewsController implements Disposable {
 
 				panel.iconPath = Uri.file(container.context.asAbsolutePath(descriptor.iconPath));
 
-				controller = await WebviewController.create<ID, State, SerializedState, ShowingArgs>(
-					container,
-					commandRegistrar,
-					descriptor,
-					uuid(),
-					panel,
-					resolveProvider,
-				);
+				try {
+					controller = await WebviewController.create<ID, State, SerializedState, ShowingArgs>(
+						container,
+						commandRegistrar,
+						descriptor,
+						uuid(),
+						panel,
+						resolveProvider,
+					);
+				} catch (ex) {
+					Logger.error(ex, scope, 'Failed to create panel controller');
+					panel.dispose();
+					return;
+				}
 
 				registration.controllers ??= new Map();
 				registration.controllers.set(controller.instanceId, controller);

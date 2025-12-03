@@ -3,6 +3,7 @@ import type { Colors } from '../../constants.colors';
 import { unknownGitUri } from '../../git/gitUri';
 import type { CloudWorkspace, CloudWorkspaceRepositoryDescriptor } from '../../plus/workspaces/models/cloudWorkspace';
 import type { LocalWorkspace, LocalWorkspaceRepositoryDescriptor } from '../../plus/workspaces/models/localWorkspace';
+import { t } from '../../system/i18n';
 import { createViewDecorationUri } from '../viewDecorationProvider';
 import type { WorkspacesView } from '../workspacesView';
 import { ContextValues, getViewNodeId, ViewNode } from './abstract/viewNode';
@@ -43,8 +44,8 @@ export class WorkspaceMissingRepositoryNode extends ViewNode<'workspace-missing-
 	getTreeItem(): TreeItem {
 		const item = new TreeItem(this.name, TreeItemCollapsibleState.None);
 		item.id = this.id;
-		item.description = 'missing';
-		item.tooltip = new MarkdownString(`${this.name}\n\nRepository could not be found`);
+		item.description = t('workspaces.missing');
+		item.tooltip = new MarkdownString(`${this.name}\n\n${t('workspaces.repositoryCouldNotBeFound')}`);
 		item.contextValue = ContextValues.WorkspaceMissingRepository;
 		item.iconPath = new ThemeIcon(
 			'question',

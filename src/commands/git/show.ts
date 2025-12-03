@@ -6,6 +6,7 @@ import { Repository } from '../../git/models/repository';
 import { CommitFilesQuickPickItem } from '../../quickpicks/items/commits';
 import { CommandQuickPickItem } from '../../quickpicks/items/common';
 import { GitWizardQuickPickItem } from '../../quickpicks/items/gitWizard';
+import { t } from '../../system/i18n';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type { PartialStepState, StepGenerator } from '../quickCommand';
 import { endSteps, QuickCommand, StepResultBreak } from '../quickCommand';
@@ -64,7 +65,7 @@ function assertsStateStepFileName(state: CommitStepState): asserts state is File
 export class ShowGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: ShowGitCommandArgs) {
 		super(container, 'show', 'show', 'Show', {
-			description: 'shows information about a git reference',
+			description: t('git.showDescription', 'shows information about a git reference'),
 		});
 
 		let counter = 0;
@@ -156,7 +157,7 @@ export class ShowGitCommand extends QuickCommand<State> {
 							limit: undefined,
 							hasMore: false,
 						},
-						placeholder: 'Enter a reference or commit SHA',
+						placeholder: t('git.enterReferenceOrSha', 'Enter a reference or commit SHA'),
 						picked: state.reference?.ref,
 					});
 					if (result === StepResultBreak) {

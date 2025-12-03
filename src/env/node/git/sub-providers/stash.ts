@@ -1,3 +1,4 @@
+import { t, tf } from '../../../../system/i18n';
 import type { CancellationToken, Uri } from 'vscode';
 import { window } from 'vscode';
 import type { Container } from '../../../../container';
@@ -55,7 +56,7 @@ export class StashGitSubProvider implements GitStashSubProvider {
 						((ex.stdout?.includes('Auto-merging') && ex.stdout.includes('CONFLICT')) ||
 							ex.stdout?.includes('needs merge')))
 				) {
-					void window.showInformationMessage('Stash applied with conflicts');
+					void window.showInformationMessage(t('git.stashAppliedWithConflicts', 'Stash applied with conflicts'));
 					return;
 				}
 			}
@@ -448,9 +449,9 @@ function createStash(container: Container, s: ParsedStash, repoPath: string): Gi
 		summary = match.groups.summary.trim();
 
 		if (summary.length === 0) {
-			message = 'WIP';
+			message = t('git.wip', 'WIP');
 		} else if (match.groups.wip) {
-			message = `WIP: ${summary}`;
+			message = tf('git.wipWithSummary', { summary: summary }, `WIP: ${summary}`);
 		} else {
 			message = summary;
 		}

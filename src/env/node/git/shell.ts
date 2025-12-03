@@ -4,6 +4,7 @@ import type { Stats } from 'fs';
 import { access, constants, existsSync, statSync } from 'fs';
 import { join as joinPaths } from 'path';
 import * as process from 'process';
+import { t, tf } from '../../../system/i18n';
 import { Logger } from '../../../system/logger';
 import { getLogScope } from '../../../system/logger.scope';
 import { normalizePath } from '../../../system/path';
@@ -338,7 +339,7 @@ export function runSpawn<T extends string | Buffer>(
 				reject(
 					new RunError(
 						{
-							message: `Command failed with exit code ${code}`,
+							message: tf('git.commandFailedWithExitCode', { code: String(code) }, `Command failed with exit code ${code}`),
 							code: code,
 							signal: signal ?? undefined,
 						},

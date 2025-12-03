@@ -15,6 +15,7 @@ import { createDirectiveQuickPickItem, Directive } from '../../quickpicks/items/
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { executeCommand } from '../../system/-webview/command';
+import { t, tf } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import { pluralize } from '../../system/string';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
@@ -61,7 +62,7 @@ type MergeStepState<T extends State = State> = ExcludeSome<StepState<T>, 'repo',
 export class MergeGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: MergeGitCommandArgs) {
 		super(container, 'merge', 'merge', 'Merge', {
-			description: 'integrates changes from a specified branch into the current branch',
+			description: t('git.mergeDescription', 'integrates changes from a specified branch into the current branch'),
 		});
 
 		let counter = 0;
@@ -305,27 +306,39 @@ export class MergeGitCommand extends QuickCommand<State> {
 				picked: true,
 			}),
 			createFlagsQuickPickItem<Flags>(state.flags, ['--ff-only'], {
-				label: `Fast-forward ${this.title}`,
+				label: tf('git.fastForwardMerge', { title: this.title }, `Fast-forward ${this.title}`),
 				description: '--ff-only',
-				detail: `Will fast-forward merge ${pluralize('commit', count)} from ${getReferenceLabel(
-					state.reference,
-					{ label: false },
-				)} into ${getReferenceLabel(context.destination, { label: false })}`,
+				detail: tf(
+					'git.willFastForwardMerge',
+					{ commits: pluralize('commit', count) },
+					`Will fast-forward merge ${pluralize('commit', count)} from ${getReferenceLabel(
+						state.reference,
+						{ label: false },
+					)} into ${getReferenceLabel(context.destination, { label: false })}`,
+				),
 			}),
 			createFlagsQuickPickItem<Flags>(state.flags, ['--squash'], {
-				label: `Squash ${this.title}`,
+				label: tf('git.squashMerge', { title: this.title }, `Squash ${this.title}`),
 				description: '--squash',
-				detail: `Will squash ${pluralize('commit', count)} from ${getReferenceLabel(state.reference, {
-					label: false,
-				})} into one when merging into ${getReferenceLabel(context.destination, { label: false })}`,
+				detail: tf(
+					'git.willSquashMerge',
+					{ commits: pluralize('commit', count) },
+					`Will squash ${pluralize('commit', count)} from ${getReferenceLabel(state.reference, {
+						label: false,
+					})} into one when merging into ${getReferenceLabel(context.destination, { label: false })}`,
+				),
 			}),
 			createFlagsQuickPickItem<Flags>(state.flags, ['--no-ff'], {
-				label: `No Fast-forward ${this.title}`,
+				label: tf('git.noFastForwardMerge', { title: this.title }, `No Fast-forward ${this.title}`),
 				description: '--no-ff',
-				detail: `Will create a merge commit when merging ${pluralize('commit', count)} from ${getReferenceLabel(
-					state.reference,
-					{ label: false },
-				)} into ${getReferenceLabel(context.destination, { label: false })}`,
+				detail: tf(
+					'git.willCreateMergeCommit',
+					{ commits: pluralize('commit', count) },
+					`Will create a merge commit when merging ${pluralize('commit', count)} from ${getReferenceLabel(
+						state.reference,
+						{ label: false },
+					)} into ${getReferenceLabel(context.destination, { label: false })}`,
+				),
 			}),
 			createFlagsQuickPickItem<Flags>(state.flags, ['--no-ff', '--no-commit'], {
 				label: `Don't Commit ${this.title}`,
@@ -358,11 +371,11 @@ export class MergeGitCommand extends QuickCommand<State> {
 					1,
 					conflict == null
 						? createDirectiveQuickPickItem(Directive.Noop, false, {
-								label: 'No Conflicts Detected',
+								label: t('git.noConflictsDetected', 'No Conflicts Detected'),
 								iconPath: new ThemeIcon('check'),
 							})
 						: createDirectiveQuickPickItem(Directive.Noop, false, {
-								label: 'Conflicts Detected',
+								label: t('git.conflictsDetected', 'Conflicts Detected'),
 								detail: `Will result in ${pluralize(
 									'conflicting file',
 									conflict.files.length,
@@ -380,7 +393,7 @@ export class MergeGitCommand extends QuickCommand<State> {
 
 			notices.push(
 				createDirectiveQuickPickItem(Directive.Noop, false, {
-					label: `$(loading~spin) \u00a0Detecting Conflicts...`,
+					label: `$(loading~spin) \u00a0${t('git.detectingConflicts', 'Detecting Conflicts...')}`,
 					// Don't use this, because the spin here causes the icon to spin incorrectly
 					//iconPath: new ThemeIcon('loading~spin'),
 				}),

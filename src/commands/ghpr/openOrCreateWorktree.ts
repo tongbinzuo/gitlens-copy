@@ -9,6 +9,7 @@ import { getReferenceFromBranch } from '../../git/utils/-webview/reference.utils
 import { getWorktreeForBranch } from '../../git/utils/-webview/worktree.utils';
 import { createReference } from '../../git/utils/reference.utils';
 import { command } from '../../system/-webview/command';
+import { t, tf } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import { waitUntilNextTick } from '../../system/promise';
 import { GlCommandBase } from '../commandBase';
@@ -72,13 +73,13 @@ export class OpenOrCreateWorktreeCommand extends GlCommandBase {
 
 		let repo = this.container.git.getRepository(localUri);
 		if (repo == null) {
-			void window.showWarningMessage(`Unable to find repository(${localUri.toString()}) for PR #${number}`);
+			void window.showWarningMessage(tf('git.unableToFindRepository', { uri: localUri.toString(), number: number }, `Unable to find repository(${localUri.toString()}) for PR #${number}`));
 			return;
 		}
 
 		repo = await repo.getCommonRepository();
 		if (repo == null) {
-			void window.showWarningMessage(`Unable to find main repository(${localUri.toString()}) for PR #${number}`);
+			void window.showWarningMessage(tf('git.unableToFindMainRepository', { uri: localUri.toString(), number: number }, `Unable to find main repository(${localUri.toString()}) for PR #${number}`));
 			return;
 		}
 
@@ -142,7 +143,7 @@ export class OpenOrCreateWorktreeCommand extends GlCommandBase {
 			);
 		} catch (ex) {
 			Logger.error(ex, 'CreateWorktreeCommand', 'Unable to create worktree');
-			void window.showErrorMessage(`Unable to create worktree for ${remoteOwner}:${ref}`);
+			void window.showErrorMessage(tf('git.unableToCreateWorktree', { owner: remoteOwner, ref: ref }, `Unable to create worktree for ${remoteOwner}:${ref}`));
 		}
 	}
 }

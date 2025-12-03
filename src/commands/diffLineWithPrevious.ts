@@ -7,6 +7,7 @@ import { showCommitHasNoPreviousCommitWarningMessage, showGenericErrorMessage } 
 import { command, executeCommand } from '../system/-webview/command';
 import { selectionToDiffRange } from '../system/-webview/vscode/editors';
 import { getTabUris, getVisibleTabs } from '../system/-webview/vscode/tabs';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { areUrisEqual } from '../system/uri';
 import { ActiveEditorCommand } from './commandBase';
@@ -88,7 +89,7 @@ export class DiffLineWithPreviousCommand extends ActiveEditorCommand {
 				'DiffLineWithPreviousCommand',
 				`getPreviousLineDiffUris(${gitUri.repoPath}, ${gitUri.fsPath}, ${gitUri.sha})`,
 			);
-			void showGenericErrorMessage('Unable to open compare');
+			void showGenericErrorMessage(t('git.unableToOpenCompare', 'Unable to open compare'));
 		}
 	}
 }

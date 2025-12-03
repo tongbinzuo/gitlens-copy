@@ -2,6 +2,7 @@ import type { Container } from '../../container';
 import type { GitContributor } from '../../git/models/contributor';
 import type { Repository } from '../../git/models/repository';
 import { executeCoreCommand } from '../../system/-webview/command';
+import { t } from '../../system/i18n';
 import { normalizePath } from '../../system/path';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type { PartialStepState, StepGenerator, StepState } from '../quickCommand';
@@ -30,7 +31,7 @@ type CoAuthorStepState<T extends State = State> = ExcludeSome<StepState<T>, 'rep
 export class CoAuthorsGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: CoAuthorsGitCommandArgs) {
 		super(container, 'co-authors', 'co-authors', 'Add Co-Authors', {
-			description: 'adds co-authors to a commit message',
+			description: t('git.coAuthorsDescription', 'adds co-authors to a commit message'),
 		});
 
 		let counter = 0;

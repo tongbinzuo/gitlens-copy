@@ -8,6 +8,7 @@ import { command } from '../system/-webview/command';
 import { configuration } from '../system/-webview/configuration';
 import { createMarkdownCommandLink } from '../system/commands';
 import { first } from '../system/iterable';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -85,7 +86,7 @@ export class CopyShaToClipboardCommand extends ActiveEditorCommand {
 						args.sha = blame.commit.sha;
 					} catch (ex) {
 						Logger.error(ex, 'CopyShaToClipboardCommand', `getBlameForLine(${blameline})`);
-						void showGenericErrorMessage('Unable to copy commit SHA');
+						void showGenericErrorMessage(t('git.unableToCopyCommitSha', 'Unable to copy commit SHA'));
 
 						return;
 					}
@@ -97,7 +98,7 @@ export class CopyShaToClipboardCommand extends ActiveEditorCommand {
 			);
 		} catch (ex) {
 			Logger.error(ex, 'CopyShaToClipboardCommand');
-			void showGenericErrorMessage('Unable to copy commit SHA');
+			void showGenericErrorMessage(t('git.unableToCopyCommitSha', 'Unable to copy commit SHA'));
 		}
 	}
 }

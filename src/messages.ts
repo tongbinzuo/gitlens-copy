@@ -11,6 +11,7 @@ import { executeCommand, executeCoreCommand } from './system/-webview/command';
 import { configuration } from './system/-webview/configuration';
 import { openUrl } from './system/-webview/vscode/uris';
 import { filterMap } from './system/array';
+import { t, tf } from './system/i18n';
 import { Logger } from './system/logger';
 
 export function showBlameInvalidIgnoreRevsFileWarningMessage(
@@ -19,14 +20,14 @@ export function showBlameInvalidIgnoreRevsFileWarningMessage(
 	if (ex instanceof BlameIgnoreRevsFileBadRevisionError) {
 		return showMessage(
 			'error',
-			`Unable to show blame. Invalid revision (${ex.revision}) specified in the blame.ignoreRevsFile in your Git config.`,
+			tf('git.unableToShowBlameInvalidRevision', { revision: ex.revision }, `Unable to show blame. Invalid revision (${ex.revision}) specified in the blame.ignoreRevsFile in your Git config.`),
 			'suppressBlameInvalidIgnoreRevsFileBadRevisionWarning',
 		);
 	}
 
 	return showMessage(
 		'error',
-		`Unable to show blame. Invalid or missing blame.ignoreRevsFile (${ex.fileName}) specified in your Git config.`,
+		tf('git.unableToShowBlameInvalidFile', { fileName: ex.fileName }, `Unable to show blame. Invalid or missing blame.ignoreRevsFile (${ex.fileName}) specified in your Git config.`),
 		'suppressBlameInvalidIgnoreRevsFileWarning',
 	);
 }
@@ -43,28 +44,28 @@ export function showCommitHasNoPreviousCommitWarningMessage(commit?: GitCommit):
 }
 
 export function showCommitNotFoundWarningMessage(message: string): Promise<MessageItem | undefined> {
-	return showMessage('warn', `${message}. The commit could not be found.`, 'suppressCommitNotFoundWarning');
+	return showMessage('warn', tf('git.commitCouldNotBeFound', { message: message }, `${message}. The commit could not be found.`), 'suppressCommitNotFoundWarning');
 }
 
 export async function showCreatePullRequestPrompt(branch: string): Promise<boolean> {
-	const create = { title: 'Create Pull Request...' };
+	const create = { title: t('git.createPullRequest', 'Create Pull Request...') };
 	const result = await showMessage(
 		'info',
-		`Would you like to create a Pull Request for branch '${branch}'?`,
+		tf('git.wouldYouLikeToCreatePR', { branch: branch }, `Would you like to create a Pull Request for branch '${branch}'?`),
 		'suppressCreatePullRequestPrompt',
-		{ title: "Don't Show Again" },
+		{ title: t('git.dontShowAgain', "Don't Show Again") },
 		create,
 	);
 	return result === create;
 }
 
 export async function showDebugLoggingWarningMessage(): Promise<boolean> {
-	const disable = { title: 'Disable Debug Logging' };
+	const disable = { title: t('git.disableDebugLogging', 'Disable Debug Logging') };
 	const result = await showMessage(
 		'warn',
-		'GitLens debug logging is currently enabled. Unless you are reporting an issue, it is recommended to be disabled. Would you like to disable it?',
+		t('git.gitLensDebugLoggingEnabled', 'GitLens debug logging is currently enabled. Unless you are reporting an issue, it is recommended to be disabled. Would you like to disable it?'),
 		'suppressDebugLoggingWarning',
-		{ title: "Don't Show Again" },
+		{ title: t('git.dontShowAgain', "Don't Show Again") },
 		disable,
 	);
 
@@ -73,8 +74,8 @@ export async function showDebugLoggingWarningMessage(): Promise<boolean> {
 
 export async function showGenericErrorMessage(message: string): Promise<void> {
 	if (Logger.enabled('error')) {
-		const result = await showMessage('error', `${message}. See output channel for more details.`, undefined, null, {
-			title: 'Open Output Channel',
+		const result = await showMessage('error', tf('git.seeOutputChannelForDetails', { message: message }, `${message}. See output channel for more details.`), undefined, null, {
+			title: t('git.openOutputChannel', 'Open Output Channel'),
 		});
 
 		if (result != null) {
@@ -83,11 +84,11 @@ export async function showGenericErrorMessage(message: string): Promise<void> {
 	} else {
 		const result = await showMessage(
 			'error',
-			`${message}. If the error persists, please enable debug logging and try again.`,
+			tf('git.ifErrorPersistsEnableDebug', { message: message }, `${message}. If the error persists, please enable debug logging and try again.`),
 			undefined,
 			null,
 			{
-				title: 'Enable Debug Logging',
+				title: t('git.enableDebugLogging', 'Enable Debug Logging'),
 			},
 		);
 
@@ -108,13 +109,15 @@ function escapeShellArg(arg: string): string {
 }
 
 function showGitCommandInTerminal(gitCommand: GitCommandContext, error: GitCommandError<any>): void {
+	const header = tf('git.gitLensAttemptedToRunCommand', { error: error.message }, `GitLens attempted to run this Git command and it failed:\r\n${error.message}\r\n`);
+	const footer = t('git.youCanRunItAgain', 'You can run it again or modify it to diagnose the issue.');
 	const terminal = window.createTerminal({
 		cwd: gitCommand.repoPath,
 		name: 'GitLens',
 		hideFromUser: false,
 		iconPath: new ThemeIcon('gitlens-gitlens'),
 		isTransient: true,
-		message: `\x1b[1mGitLens attempted to run this Git command and it failed:\x1b[0m\r\n\x1b[31m${error.message}\x1b[0m\r\n\x1b[3mYou can run it again or modify it to diagnose the issue.\x1b[0m\r\n`,
+		message: `\x1b[1m${header}\x1b[0m\r\n\x1b[31m${error.message}\x1b[0m\r\n\x1b[3m${footer}\x1b[0m\r\n`,
 	});
 	const command = `git ${filterMap(gitCommand.args, a => (a != null ? escapeShellArg(a) : undefined)).join(' ')}`;
 	terminal.sendText(command, false);
@@ -131,13 +134,14 @@ export async function showGitErrorMessage(error: Error | GitCommandError<any>, m
 	const loggingEnabled = Logger.enabled('error');
 
 	const openOutputChannelOrEnableLogging: MessageItem = {
-		title: loggingEnabled ? 'Open Output Channel' : 'Enable Debug Logging',
+		title: loggingEnabled ? t('git.openOutputChannel', 'Open Output Channel') : t('git.enableDebugLogging', 'Enable Debug Logging'),
 	};
-	const openInTerminalAction: MessageItem = { title: 'Open in Terminal' };
+	const openInTerminalAction: MessageItem = { title: t('git.openInTerminal', 'Open in Terminal') };
 
+	const details = loggingEnabled ? tf('git.seeOutputChannelForDetails', { message: '' }, 'See output channel for more details.').replace('{message}. ', '') : tf('git.ifErrorPersistsEnableDebug', { message: '' }, 'If the error persists, please enable debug logging and try again.').replace('{message}. ', '');
 	const result = await showMessage(
 		'error',
-		`${message.endsWith('.') ? message : `${message}.`} ${loggingEnabled ? 'See output channel for more details.' : 'If the error persists, please enable debug logging and try again.'}`,
+		`${message.endsWith('.') ? message : `${message}.`} ${details}`,
 		undefined,
 		null,
 		...(gitCommand != null
@@ -178,7 +182,7 @@ export async function showBitbucketPRCommitLinksAppNotInstalledWarningMessage(re
 export function showFileNotUnderSourceControlWarningMessage(message: string): Promise<MessageItem | undefined> {
 	return showMessage(
 		'warn',
-		`${message}. The file is probably not under source control.`,
+		tf('git.fileNotUnderSourceControl', { message: message }, `${message}. The file is probably not under source control.`),
 		'suppressFileNotUnderSourceControlWarning',
 	);
 }
@@ -186,7 +190,7 @@ export function showFileNotUnderSourceControlWarningMessage(message: string): Pr
 export function showGitDisabledErrorMessage(): Promise<MessageItem | undefined> {
 	return showMessage(
 		'error',
-		'GitLens requires Git to be enabled. Please re-enable Git \u2014 set `git.enabled` to true and reload.',
+		t('git.gitLensRequiresGitEnabled', 'GitLens requires Git to be enabled. Please re-enable Git — set `git.enabled` to true and reload.'),
 		'suppressGitDisabledWarning',
 	);
 }
@@ -194,7 +198,7 @@ export function showGitDisabledErrorMessage(): Promise<MessageItem | undefined> 
 export function showGitInvalidConfigErrorMessage(): Promise<MessageItem | undefined> {
 	return showMessage(
 		'error',
-		'GitLens is unable to use Git. Your Git configuration seems to be invalid. Please resolve any issues with your Git configuration and reload.',
+		t('git.gitLensUnableToUseGit', 'GitLens is unable to use Git. Your Git configuration seems to be invalid. Please resolve any issues with your Git configuration and reload.'),
 	);
 }
 
@@ -212,17 +216,17 @@ export function showGitVersionUnsupportedErrorMessage(
 ): Promise<MessageItem | undefined> {
 	return showMessage(
 		'error',
-		`GitLens requires a newer version of Git (>= ${required}) than is currently installed (${version}). Please install a more recent version of Git.`,
+		tf('git.gitLensRequiresNewerGit', { version: version, required: required }, `GitLens requires a newer version of Git (>= ${required}) than is currently installed (${version}). Please install a more recent version of Git.`),
 		'suppressGitVersionWarning',
 	);
 }
 
 export async function showPreReleaseExpiredErrorMessage(version: string): Promise<void> {
-	const upgrade = { title: 'Upgrade' };
-	const switchToRelease = { title: 'Switch to Release Version' };
+	const upgrade = { title: t('git.upgrade', 'Upgrade') };
+	const switchToRelease = { title: t('git.switchToReleaseVersion', 'Switch to Release Version') };
 	const result = await showMessage(
 		'error',
-		`This pre-release version (${version}) of GitLens has expired. Please upgrade to a more recent pre-release, or switch to the release version.`,
+		tf('git.preReleaseVersionExpired', { version: version }, `This pre-release version (${version}) of GitLens has expired. Please upgrade to a more recent pre-release, or switch to the release version.`),
 		undefined,
 		null,
 		upgrade,
@@ -238,11 +242,11 @@ export async function showPreReleaseExpiredErrorMessage(version: string): Promis
 }
 
 export function showLineUncommittedWarningMessage(message: string): Promise<MessageItem | undefined> {
-	return showMessage('warn', `${message}. The line has uncommitted changes.`, 'suppressLineUncommittedWarning');
+	return showMessage('warn', tf('git.theLineHasUncommittedChanges', { message: message }, `${message}. The line has uncommitted changes.`), 'suppressLineUncommittedWarning');
 }
 
 export function showNoRepositoryWarningMessage(message: string): Promise<MessageItem | undefined> {
-	return showMessage('warn', `${message}. No repository could be found.`, 'suppressNoRepositoryWarning');
+	return showMessage('warn', tf('git.noRepositoryCouldBeFound', { message: message }, `${message}. No repository could be found.`), 'suppressNoRepositoryWarning');
 }
 
 export function showRebaseSwitchToTextWarningMessage(): Promise<MessageItem | undefined> {
@@ -256,11 +260,11 @@ export function showRebaseSwitchToTextWarningMessage(): Promise<MessageItem | un
 export function showGkDisconnectedTooManyFailedRequestsWarningMessage(): Promise<MessageItem | undefined> {
 	return showMessage(
 		'error',
-		`Requests to GitKraken have stopped being sent for this session, because of too many failed requests.`,
+		t('git.requestsToGitKrakenStopped', 'Requests to GitKraken have stopped being sent for this session, because of too many failed requests.'),
 		'suppressGkDisconnectedTooManyFailedRequestsWarningMessage',
 		undefined,
 		{
-			title: 'OK',
+			title: t('git.ok', 'OK'),
 		},
 	);
 }
@@ -272,8 +276,8 @@ export function showGkRequestFailed500WarningMessage(message: string): Promise<M
 }
 
 export function showGkRequestTimedOutWarningMessage(): Promise<MessageItem | undefined> {
-	return showMessage('error', `GitKraken request timed out.`, 'suppressGkRequestTimedOutWarning', undefined, {
-		title: 'OK',
+	return showMessage('error', t('git.gitKrakenRequestTimedOut', 'GitKraken request timed out.'), 'suppressGkRequestTimedOutWarning', undefined, {
+		title: t('git.ok', 'OK'),
 	});
 }
 
@@ -293,32 +297,31 @@ export function showIntegrationDisconnectedTooManyFailedRequestsWarningMessage(
 
 export function showIntegrationRequestFailed500WarningMessage(message: string): Promise<MessageItem | undefined> {
 	return showMessage('error', message, 'suppressIntegrationRequestFailed500Warning', undefined, {
-		title: 'OK',
+		title: t('git.ok', 'OK'),
 	});
 }
 
 export function showIntegrationRequestTimedOutWarningMessage(providerName: string): Promise<MessageItem | undefined> {
 	return showMessage(
 		'error',
-		`${providerName} request timed out.`,
+		tf('git.providerRequestTimedOut', { providerName: providerName }, `${providerName} request timed out.`),
 		'suppressIntegrationRequestTimedOutWarning',
 		undefined,
 		{
-			title: 'OK',
+			title: t('git.ok', 'OK'),
 		},
 	);
 }
 
 export async function showWhatsNewMessage(majorVersion: string): Promise<void> {
-	const confirm = { title: 'OK', isCloseAffordance: true };
-	const releaseNotes = { title: 'View Release Notes' };
+	const confirm = { title: t('git.ok', 'OK'), isCloseAffordance: true };
+	const releaseNotes = { title: t('git.viewReleaseNotes', 'View Release Notes') };
+	const message = majorVersion === '17'
+		? tf('git.gitLensUpgradedToVersion17', { version: majorVersion }, `GitLens upgraded to ${majorVersion} with the all new [GitKraken AI](https://gitkraken.com/solutions/gitkraken-ai?source=gitlens&product=gitlens&utm_source=gitlens-extension&utm_medium=in-app-links) access included in GitLens Pro, AI changelog and pull request creation, and Bitbucket integration.`)
+		: tf('git.gitLensUpgradedToVersion', { version: majorVersion }, `GitLens upgraded to ${majorVersion}`) + t('git.seeWhatsNew', " — see what's new.");
 	const result = await showMessage(
 		'info',
-		`GitLens upgraded to ${majorVersion}${
-			majorVersion === '17'
-				? ' with the all new [GitKraken AI](https://gitkraken.com/solutions/gitkraken-ai?source=gitlens&product=gitlens&utm_source=gitlens-extension&utm_medium=in-app-links) access included in GitLens Pro, AI changelog and pull request creation, and Bitbucket integration.'
-				: " — see what's new."
-		}`,
+		message,
 		undefined,
 		null,
 		releaseNotes,
@@ -332,15 +335,15 @@ export async function showWhatsNewMessage(majorVersion: string): Promise<void> {
 
 export async function showMcpMessage(_current: string): Promise<void> {
 	const isAutoInstallable = mcpExtensionRegistrationAllowed();
-	const confirm = { title: 'OK', isCloseAffordance: true };
-	const learnMore = { title: 'Learn More' };
-	const install = { title: 'Install GitKraken MCP' };
+	const confirm = { title: t('git.ok', 'OK'), isCloseAffordance: true };
+	const learnMore = { title: t('git.learnMore', 'Learn More') };
+	const install = { title: t('git.installGitKrakenMCP', 'Install GitKraken MCP') };
 
 	let result: MessageItem | undefined;
 	if (isAutoInstallable) {
 		result = await showMessage(
 			'info',
-			`GitLens adds the GitKraken MCP into your AI chat, leveraging Git and your integrations to provide context and perform actions.`,
+			t('git.gitLensAddsGitKrakenMCP', 'GitLens adds the GitKraken MCP into your AI chat, leveraging Git and your integrations to provide context and perform actions.'),
 			undefined,
 			null,
 			learnMore,
@@ -349,7 +352,7 @@ export async function showMcpMessage(_current: string): Promise<void> {
 	} else {
 		result = await showMessage(
 			'info',
-			`Allow GitLens to add the GitKraken MCP into your AI chat, leveraging Git and your integrations (issues, PRs, etc) to provide context and perform actions. Saving you time and context switching.`,
+			t('git.allowGitLensToAddMCP', 'Allow GitLens to add the GitKraken MCP into your AI chat, leveraging Git and your integrations (issues, PRs, etc) to provide context and perform actions. Saving you time and context switching.'),
 			undefined,
 			null,
 			install,

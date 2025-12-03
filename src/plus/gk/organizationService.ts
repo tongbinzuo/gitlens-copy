@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import { Disposable, window } from 'vscode';
 import type { Container } from '../../container';
 import { setContext } from '../../system/-webview/context';
@@ -77,7 +78,7 @@ export class OrganizationService implements Disposable {
 				debugger;
 				Logger.error(ex, scope);
 
-				void window.showErrorMessage(`Unable to get organizations due to error: ${ex}`, 'OK');
+				void window.showErrorMessage(tf('gk.unableToGetOrganizationsDueToError', { error: String(ex) }, `Unable to get organizations due to error: ${ex}`), t('common.ok', 'OK'));
 				this.updateOrganizations(undefined);
 				return this._organizations;
 			}
@@ -90,7 +91,7 @@ export class OrganizationService implements Disposable {
 					`Unable to get organizations; status=(${rsp.status}): ${rsp.statusText}`,
 				);
 
-				void window.showErrorMessage(`Unable to get organizations; Status: ${rsp.statusText}`, 'OK');
+				void window.showErrorMessage(tf('gk.unableToGetOrganizationsStatus', { statusText: rsp.statusText }, `Unable to get organizations; Status: ${rsp.statusText}`), t('common.ok', 'OK'));
 
 				// Setting to null prevents hitting the API again until you reload
 				this.updateOrganizations(null);

@@ -1,6 +1,7 @@
 import type { QuickInput, QuickInputButton } from 'vscode';
 import { ThemeIcon, Uri } from 'vscode';
 import { Container } from '../container';
+import { t, tf } from '../system/i18n';
 
 export class ToggleQuickInputButton implements QuickInputButton {
 	constructor(
@@ -59,65 +60,65 @@ export class SelectableQuickInputButton extends ToggleQuickInputButton {
 
 export const ClearQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('clear-all'),
-	tooltip: 'Clear',
+	tooltip: t('git.clear', 'Clear'),
 };
 
 export const ConnectIntegrationButton: QuickInputButton = {
 	iconPath: new ThemeIcon('plug'),
-	tooltip: 'Connect Additional Integrations',
+	tooltip: t('git.connectAdditionalIntegrations', 'Connect Additional Integrations'),
 };
 
 export const FeedbackQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('feedback'),
-	tooltip: 'Give Us Feedback',
+	tooltip: t('git.giveUsFeedback', 'Give Us Feedback'),
 };
 
 export const FetchQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('repo-fetch'),
-	tooltip: 'Fetch',
+	tooltip: t('git.fetch', 'Fetch'),
 };
 
 export const LoadMoreQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('refresh'),
-	tooltip: 'Load More',
+	tooltip: t('git.loadMore', 'Load More'),
 };
 
 export const MatchCaseToggleQuickInputButton = class extends SelectableQuickInputButton {
 	constructor(on = false) {
-		super('Match Case', { off: 'icon-match-case', on: 'icon-match-case-selected' }, on);
+		super(t('git.matchCase', 'Match Case'), { off: 'icon-match-case', on: 'icon-match-case-selected' }, on);
 	}
 };
 
 export const MatchAllToggleQuickInputButton = class extends SelectableQuickInputButton {
 	constructor(on = false) {
-		super('Match All', { off: 'icon-match-all', on: 'icon-match-all-selected' }, on);
+		super(t('git.matchAll', 'Match All'), { off: 'icon-match-all', on: 'icon-match-all-selected' }, on);
 	}
 };
 
 export const MatchRegexToggleQuickInputButton = class extends SelectableQuickInputButton {
 	constructor(on = false) {
-		super('Match using Regular Expressions', { off: 'icon-match-regex', on: 'icon-match-regex-selected' }, on);
+		super(t('git.matchUsingRegularExpressions', 'Match using Regular Expressions'), { off: 'icon-match-regex', on: 'icon-match-regex-selected' }, on);
 	}
 };
 
 export const MatchWholeWordToggleQuickInputButton = class extends SelectableQuickInputButton {
 	constructor(on = false) {
-		super('Match Whole Word', { off: 'icon-match-wholeword', on: 'icon-match-wholeword-selected' }, on);
+		super(t('git.matchWholeWord', 'Match Whole Word'), { off: 'icon-match-wholeword', on: 'icon-match-wholeword-selected' }, on);
 	}
 };
 
 export const PickCommitQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('git-commit'),
-	tooltip: 'Choose a Specific Commit',
+	tooltip: t('git.chooseSpecificCommit', 'Choose a Specific Commit'),
 };
 
 export const PickCommitToggleQuickInputButton = class extends ToggleQuickInputButton {
 	constructor(on = false, context: { showTags: boolean }, onDidClick?: (quickInput: QuickInput) => void) {
 		super(
 			() => ({
-				on: { tooltip: 'Choose a Specific Commit', icon: new ThemeIcon('git-commit') },
+				on: { tooltip: t('git.chooseSpecificCommit', 'Choose a Specific Commit'), icon: new ThemeIcon('git-commit') },
 				off: {
-					tooltip: `Choose a Branch${context.showTags ? ' or Tag' : ''}`,
+					tooltip: tf('git.chooseBranchOrTag', { orTag: context.showTags ? ' or Tag' : '' }, `Choose a Branch${context.showTags ? ' or Tag' : ''}`),
 					icon: new ThemeIcon('git-branch'),
 				},
 			}),
@@ -130,72 +131,72 @@ export const PickCommitToggleQuickInputButton = class extends ToggleQuickInputBu
 
 export const LearnAboutProQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('info'),
-	tooltip: 'Learn about GitLens Pro',
+	tooltip: t('git.learnAboutPro', 'Learn about GitLens Pro'),
 };
 
 export const MergeQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('merge'),
-	tooltip: 'Merge...',
+	tooltip: t('git.merge', 'Merge...'),
 };
 
 export const OpenOnJiraQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('globe'),
-	tooltip: 'Open on Jira',
+	tooltip: t('git.openOnJira', 'Open on Jira'),
 };
 
 export const OpenOnGitHubQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('globe'),
-	tooltip: 'Open on GitHub',
+	tooltip: t('git.openOnGitHub', 'Open on GitHub'),
 };
 
 export const OpenOnGitLabQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('globe'),
-	tooltip: 'Open on GitLab',
+	tooltip: t('git.openOnGitLab', 'Open on GitLab'),
 };
 
 export const OpenOnAzureDevOpsQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('globe'),
-	tooltip: 'Open on Azure DevOps',
+	tooltip: t('git.openOnAzureDevOps', 'Open on Azure DevOps'),
 };
 
 export const OpenOnBitbucketQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('globe'),
-	tooltip: 'Open on Bitbucket',
+	tooltip: t('git.openOnBitbucket', 'Open on Bitbucket'),
 };
 
 export const OpenOnWebQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('globe'),
-	tooltip: 'Open on gitkraken.dev',
+	tooltip: t('git.openOnGitkrakenDev', 'Open on gitkraken.dev'),
 };
 
 export const LaunchpadSettingsQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('gear'),
-	tooltip: 'Launchpad Settings',
+	tooltip: t('git.launchpadSettings', 'Launchpad Settings'),
 };
 
 export const PinQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('pinned'),
-	tooltip: 'Pin',
+	tooltip: t('git.pin', 'Pin'),
 };
 
 export const UnpinQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('pin'),
-	tooltip: 'Unpin',
+	tooltip: t('git.unpin', 'Unpin'),
 };
 
 export const SnoozeQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('bell-slash'),
-	tooltip: 'Snooze',
+	tooltip: t('git.snooze', 'Snooze'),
 };
 
 export const RefreshQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('refresh'),
-	tooltip: 'Refresh',
+	tooltip: t('git.refresh', 'Refresh'),
 };
 
 export const UnsnoozeQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('bell'),
-	tooltip: 'Unsnooze',
+	tooltip: t('git.unsnooze', 'Unsnooze'),
 };
 export const OpenInNewWindowQuickInputButton: QuickInputButton = {
 	iconPath: new ThemeIcon('empty-window'),

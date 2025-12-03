@@ -8,7 +8,6 @@ import type {
 } from 'vscode';
 import {
 	CancellationTokenSource,
-	version as codeVersion,
 	Disposable,
 	env,
 	EventEmitter,
@@ -17,9 +16,9 @@ import {
 	StatusBarAlignment,
 	ThemeColor,
 	Uri,
+	version,
 	window,
 } from 'vscode';
-import { getPlatform } from '@env/platform';
 import type { OpenWalkthroughCommandArgs } from '../../commands/walkthroughs';
 import { urls } from '../../constants';
 import type { CoreColors } from '../../constants.colors';
@@ -530,7 +529,7 @@ export class SubscriptionService implements Disposable {
 				tf('subscriptionMessages.youAreNowOnPlan', { name: actual.name }),
 				{
 					modal: true,
-					detail: 'You only have access to Pro features on publicly-hosted repos. For full access to all Pro features, please upgrade to GitLens Pro.',
+					detail: t('subscriptionMessages.onlyAccessToProFeaturesOnPublicRepos', 'You only have access to Pro features on publicly-hosted repos. For full access to all Pro features, please upgrade to GitLens Pro.'),
 				},
 				upgrade,
 				learn,
@@ -676,16 +675,18 @@ export class SubscriptionService implements Disposable {
 
 			if (!rsp.ok) {
 				if (rsp.status === 409) {
+					const { t } = await import('../../system/i18n');
 					void window.showErrorMessage(
-						'You are not eligible to reactivate your Pro trial. If you feel that is an error, please contact support.',
-						'OK',
+						t('subscriptionMessages.notEligibleToReactivateProTrial', 'You are not eligible to reactivate your Pro trial. If you feel that is an error, please contact support.'),
+						t('common.ok', 'OK'),
 					);
 					return;
 				}
 
+				const { t, tf } = await import('../../system/i18n');
 				void window.showErrorMessage(
-					`Unable to reactivate trial: (${rsp.status}) ${rsp.statusText}. Please try again. If this issue persists, please contact support.`,
-					'OK',
+					tf('subscriptionMessages.unableToReactivateTrialStatus', { status: String(rsp.status), statusText: rsp.statusText }, `Unable to reactivate trial: (${rsp.status}) ${rsp.statusText}. Please try again. If this issue persists, please contact support.`),
+					t('common.ok', 'OK'),
 				);
 				return;
 			}
@@ -776,7 +777,8 @@ export class SubscriptionService implements Disposable {
 					`Unable to resend verification email; status=(${rsp.status}): ${rsp.statusText}`,
 				);
 
-				void window.showErrorMessage(`Unable to resend verification email; Status: ${rsp.statusText}`, 'OK');
+				const { t, tf } = await import('../../system/i18n');
+				void window.showErrorMessage(tf('subscriptionMessages.unableToResendVerificationEmailStatus', { statusText: rsp.statusText }, `Unable to resend verification email; Status: ${rsp.statusText}`), t('common.ok', 'OK'));
 
 				return false;
 			}
@@ -798,7 +800,8 @@ export class SubscriptionService implements Disposable {
 			Logger.error(ex, scope);
 			debugger;
 
-			void window.showErrorMessage('Unable to resend verification email', 'OK');
+			const { t } = await import('../../system/i18n');
+			void window.showErrorMessage(t('subscriptionMessages.unableToResendVerificationEmail', 'Unable to resend verification email'), t('common.ok', 'OK'));
 		}
 
 		return false;
@@ -1254,7 +1257,7 @@ export class SubscriptionService implements Disposable {
 							const { t, tf } = await import('../../system/i18n');
 							const confirm: MessageItem = { title: t('subscriptionMessages.retrySignIn') };
 							const result = await window.showErrorMessage(
-								`${tf('subscriptionMessages.unableToSignIn', { name })}${unauthorized ? '' : ` Error=${ex.message}`}`,
+								`${tf('subscriptionMessages.unableToSignIn', { name: name })}${unauthorized ? '' : ` Error=${ex.message}`}`,
 								confirm,
 							);
 
@@ -1424,7 +1427,7 @@ export class SubscriptionService implements Disposable {
 		this._cancellationSource = new CancellationTokenSource();
 
 		this._updateAccessContextDebounced(this._cancellationSource.token);
-		this.updateStatusBar();
+		void this.updateStatusBar();
 
 		// 默认设置为 pro 计划，确保 Pro 功能始终可用
 		// Default set to pro plan to ensure Pro features are always available
@@ -1445,7 +1448,7 @@ export class SubscriptionService implements Disposable {
 		void setContext('gitlens:plus:disallowedRepos', undefined);
 	}
 
-	private updateStatusBar(): void {
+	private async updateStatusBar(): Promise<void> {
 		const {
 			account,
 			plan: { effective },
@@ -1473,7 +1476,8 @@ export class SubscriptionService implements Disposable {
 			);
 		}
 
-		this._statusBarSubscription.name = 'GitLens Pro';
+		const { t } = await import('../../system/i18n');
+		this._statusBarSubscription.name = t('subscription.gitLensPro', 'GitLens Pro');
 		this._statusBarSubscription.text = '$(gitlens-gitlens)';
 		this._statusBarSubscription.command = 'gitlens.showAccountView' satisfies GlCommands;
 		this._statusBarSubscription.backgroundColor = undefined;

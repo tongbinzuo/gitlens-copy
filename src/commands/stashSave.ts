@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { Uri } from 'vscode';
 import { window } from 'vscode';
 import type { ScmResource } from '../@types/vscode.git.resources';
@@ -120,10 +121,10 @@ async function getStashSaveArgsForScmStates(
 	args.repoPath = repo?.path;
 
 	if (!(await repo?.git?.supports('git:stash:push:pathspecs'))) {
-		const confirm = { title: 'Stash All' };
-		const cancel = { title: 'Cancel', isCloseAffordance: true };
+		const confirm = { title: t('git.stashAll', 'Stash All') };
+		const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 		const result = await window.showWarningMessage(
-			"Your Git version doesn't support stashing individual files. Stash all changes instead?",
+			t('git.gitVersionDoesNotSupportStashingIndividualFiles', "Your Git version doesn't support stashing individual files. Stash all changes instead?"),
 			{ modal: true },
 			confirm,
 			cancel,
@@ -152,10 +153,10 @@ async function getStashSaveArgsForScmStates(
 
 	if (!selectedWorking && !selectedUntracked && (hasWorking || hasUntracked)) {
 		if (!(await repo?.git?.supports('git:stash:push:staged'))) {
-			const confirm = { title: 'Stash All' };
-			const cancel = { title: 'Cancel', isCloseAffordance: true };
+			const confirm = { title: t('git.stashAll', 'Stash All') };
+			const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 			const result = await window.showWarningMessage(
-				"Your Git version doesn't support stashing only staged changes. Stash all changes instead?",
+				t('git.gitVersionDoesNotSupportStashingOnlyStagedChanges', "Your Git version doesn't support stashing only staged changes. Stash all changes instead?"),
 				{ modal: true },
 				confirm,
 				cancel,
@@ -223,10 +224,10 @@ async function getStashSaveArgsForStagedScmGroup(
 	}
 
 	if (!hasStaged) {
-		const confirm = { title: 'Stash All' };
-		const cancel = { title: 'Cancel', isCloseAffordance: true };
+		const confirm = { title: t('git.stashAll', 'Stash All') };
+		const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 		const result = await window.showWarningMessage(
-			'There are no staged changes to stash. Stash all changes instead?',
+			t('git.noStagedChangesToStash', 'There are no staged changes to stash. Stash all changes instead?'),
 			{ modal: true },
 			confirm,
 			cancel,
@@ -241,10 +242,10 @@ async function getStashSaveArgsForStagedScmGroup(
 		if (await repo?.git?.supports('git:stash:push:staged')) {
 			args.onlyStaged = true;
 		} else {
-			const confirm = { title: 'Stash All' };
-			const cancel = { title: 'Cancel', isCloseAffordance: true };
+			const confirm = { title: t('git.stashAll', 'Stash All') };
+			const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 			const result = await window.showWarningMessage(
-				"Your Git version doesn't support stashing only staged changes. Stash all changes instead?",
+				t('git.gitVersionDoesNotSupportStashingOnlyStagedChanges', "Your Git version doesn't support stashing only staged changes. Stash all changes instead?"),
 				{ modal: true },
 				confirm,
 				cancel,
@@ -281,10 +282,10 @@ async function getStashSaveArgsForUnstagedScmGroup(
 	}
 
 	if (!hasWorking && !hasUntracked) {
-		const confirm = { title: 'Stash All' };
-		const cancel = { title: 'Cancel', isCloseAffordance: true };
+		const confirm = { title: t('git.stashAll', 'Stash All') };
+		const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 		const result = await window.showWarningMessage(
-			'There are no unstaged changes to stash. Stash all changes instead?',
+			t('git.noUnstagedChangesToStash', 'There are no unstaged changes to stash. Stash all changes instead?'),
 			{ modal: true },
 			confirm,
 			cancel,

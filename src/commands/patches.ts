@@ -21,6 +21,7 @@ import { getProviderIdFromEntityIdentifier } from '../plus/integrations/provider
 import { getRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
 import { map } from '../system/iterable';
+import { t, tf } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { isViewRefFileNode } from '../views/nodes/utils/-webview/node.utils';
 import type { Change, CreateDraft } from '../webviews/plus/patchDetails/protocol';
@@ -86,7 +87,7 @@ abstract class CreatePatchCommandBase extends GlCommandBase {
 					repoPath: repo?.path,
 					to: to,
 					uris: [...map(uris, u => Uri.parse(u))],
-					title: to === uncommittedStaged ? 'Staged Changes' : 'Uncommitted Changes',
+					title: to === uncommittedStaged ? t('git.stagedChanges', 'Staged Changes') : t('git.uncommittedChanges', 'Uncommitted Changes'),
 					includeUntracked: includeUntracked ? true : undefined,
 				};
 			} else if (context.type === 'scm-groups') {
@@ -99,7 +100,7 @@ abstract class CreatePatchCommandBase extends GlCommandBase {
 				args = {
 					repoPath: repo?.path,
 					to: to,
-					title: to === uncommittedStaged ? 'Staged Changes' : 'Uncommitted Changes',
+					title: to === uncommittedStaged ? t('git.stagedChanges', 'Staged Changes') : t('git.uncommittedChanges', 'Uncommitted Changes'),
 				};
 			} else if (context.type === 'viewItem') {
 				if (isCommandContextViewNodeHasCommit(context)) {
@@ -109,7 +110,7 @@ abstract class CreatePatchCommandBase extends GlCommandBase {
 						args = {
 							repoPath: context.node.commit.repoPath,
 							to: to,
-							title: to === uncommittedStaged ? 'Staged Changes' : 'Uncommitted Changes',
+							title: to === uncommittedStaged ? t('git.stagedChanges', 'Staged Changes') : t('git.uncommittedChanges', 'Uncommitted Changes'),
 						};
 					} else {
 						if (commit.message == null) {
@@ -160,7 +161,7 @@ abstract class CreatePatchCommandBase extends GlCommandBase {
 							to: to,
 							from: context.node.is('uncommitted-file') ? 'HEAD' : undefined,
 							uris: [context.node.uri],
-							title: to === uncommittedStaged ? 'Staged Changes' : 'Uncommitted Changes',
+							title: to === uncommittedStaged ? t('git.stagedChanges', 'Staged Changes') : t('git.uncommittedChanges', 'Uncommitted Changes'),
 						};
 					} else {
 						args = {
@@ -168,7 +169,7 @@ abstract class CreatePatchCommandBase extends GlCommandBase {
 							to: context.node.ref.sha,
 							from: `${context.node.ref.sha}^`,
 							uris: [context.node.uri],
-							title: `Changes (partial) in ${shortenRevision(context.node.ref.sha)}`,
+							title: tf('git.changesPartialIn', { sha: shortenRevision(context.node.ref.sha) }, `Changes (partial) in ${shortenRevision(context.node.ref.sha)}`),
 						};
 					}
 				}
@@ -181,7 +182,7 @@ abstract class CreatePatchCommandBase extends GlCommandBase {
 							to: to,
 							from: context.node.is('uncommitted-file') ? 'HEAD' : undefined,
 							uris: [context.node.uri],
-							title: to === uncommittedStaged ? 'Staged Changes' : 'Uncommitted Changes',
+							title: to === uncommittedStaged ? t('git.stagedChanges', 'Staged Changes') : t('git.uncommittedChanges', 'Uncommitted Changes'),
 						};
 					} else {
 						args = {
@@ -189,7 +190,7 @@ abstract class CreatePatchCommandBase extends GlCommandBase {
 							to: context.node.ref.sha,
 							from: `${context.node.ref.sha}^`,
 							uris: [context.node.uri],
-							title: `Changes (partial) in ${shortenRevision(context.node.ref.sha)}`,
+							title: tf('git.changesPartialIn', { sha: shortenRevision(context.node.ref.sha) }, `Changes (partial) in ${shortenRevision(context.node.ref.sha)}`),
 						};
 					}
 
@@ -305,7 +306,7 @@ export class ApplyPatchFromClipboardCommand extends GlCommandBase {
 		// Make sure it looks like a valid patch
 		const valid = patch.length ? await repo?.git.patch?.validatePatch(patch) : false;
 		if (!valid) {
-			void window.showWarningMessage('No valid patch found in the clipboard');
+			void window.showWarningMessage(t('git.noValidPatchInClipboard', 'No valid patch found in the clipboard'));
 			return;
 		}
 
@@ -322,7 +323,7 @@ export class ApplyPatchFromClipboardCommand extends GlCommandBase {
 			if (ex instanceof CancellationError) return;
 
 			if (ApplyPatchCommitError.is(ex, 'appliedWithConflicts')) {
-				void window.showWarningMessage('Patch applied with conflicts');
+				void window.showWarningMessage(t('git.patchAppliedWithConflicts', 'Patch applied with conflicts'));
 			} else if (ApplyPatchCommitError.is(ex)) {
 				void showGitErrorMessage(ex);
 			} else {
@@ -372,8 +373,8 @@ export class OpenPatchCommand extends ActiveEditorCommand {
 				canSelectFolders: false,
 				canSelectMany: false,
 				filters: { Patches: ['diff', 'patch'] },
-				openLabel: 'Open Patch',
-				title: 'Open Patch File',
+				openLabel: t('git.openPatch', 'Open Patch'),
+				title: t('git.openPatchFile', 'Open Patch File'),
 			});
 			const uri = uris?.[0];
 			if (uri == null) return;

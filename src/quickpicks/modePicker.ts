@@ -1,8 +1,8 @@
+import { t } from '../system/i18n';
 import type { QuickPickItem } from 'vscode';
 import { window } from 'vscode';
 import { GlyphChars } from '../constants';
 import { configuration } from '../system/-webview/configuration';
-import { t, tf } from '../system/i18n';
 
 export interface ModesQuickPickItem extends QuickPickItem {
 	key: string | undefined;
@@ -20,7 +20,7 @@ export async function showModePicker(): Promise<ModesQuickPickItem | undefined> 
 	const items = modeKeys.map(key => {
 		const modeCfg = modes[key];
 		const item: ModesQuickPickItem = {
-			label: `${mode === key ? '$(check)\u00a0\u00a0' : '\u00a0\u00a0\u00a0\u00a0\u00a0'}${modeCfg.name} mode`,
+			label: `${mode === key ? '$(check)\u00a0\u00a0' : '\u00a0\u00a0\u00a0\u00a0\u00a0'}${modeCfg.name} ${t('git.mode', 'mode')}`,
 			description: modeCfg.description ? `\u00a0${GlyphChars.Dash}\u00a0 ${modeCfg.description}` : '',
 			key: key,
 		};

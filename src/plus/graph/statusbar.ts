@@ -1,3 +1,4 @@
+import { t } from '../../system/i18n';
 import type { ConfigurationChangeEvent, StatusBarItem } from 'vscode';
 import { Disposable, MarkdownString, StatusBarAlignment, window } from 'vscode';
 import type { GlCommands } from '../../constants.commands';
@@ -45,12 +46,12 @@ export class GraphStatusBarController implements Disposable {
 		if (enabled) {
 			if (this._statusBarItem == null) {
 				this._statusBarItem = window.createStatusBarItem('gitlens.graph', StatusBarAlignment.Left, 10000 - 2);
-				this._statusBarItem.name = 'GitLens Commit Graph';
+				this._statusBarItem.name = t('graph.gitLensCommitGraph', 'GitLens Commit Graph');
 				this._statusBarItem.command = 'gitlens.showGraph' satisfies GlCommands;
 				this._statusBarItem.text = '$(gitlens-graph)';
-				this._statusBarItem.tooltip = new MarkdownString('Visualize commits on the Commit Graph');
+				this._statusBarItem.tooltip = new MarkdownString(t('graph.visualizeCommitsOnCommitGraph', 'Visualize commits on the Commit Graph'));
 				this._statusBarItem.accessibilityInformation = {
-					label: `Show the GitLens Commit Graph`,
+					label: t('graph.showGitLensCommitGraph', 'Show the GitLens Commit Graph'),
 				};
 			}
 			this._statusBarItem.show();

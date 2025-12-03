@@ -49,7 +49,9 @@ type ResetStepState<T extends State = State> = ExcludeSome<StepState<T>, 'repo',
 
 export class ResetGitCommand extends QuickCommand<State> {
 	constructor(container: Container, args?: ResetGitCommandArgs) {
-		super(container, 'reset', 'reset', 'Reset', { description: 'resets the current branch to a specified commit' });
+		super(container, 'reset', 'reset', 'Reset', {
+			description: t('git.resetDescription', 'resets the current branch to a specified commit'),
+		});
 
 		let counter = 0;
 		if (args?.state?.repo != null) {
@@ -198,8 +200,8 @@ export class ResetGitCommand extends QuickCommand<State> {
 					)}`,
 				}),
 				createFlagsQuickPickItem<Flags>(state.flags, ['--soft'], {
-					label: `Soft ${this.title}`,
-					description: '--soft \u2022 keeps your changes and stages reset changes',
+					label: tf('git.softReset', { title: this.title }, `Soft ${this.title}`),
+					description: t('git.softResetDescription', '--soft • keeps your changes and stages reset changes'),
 					detail: `Will keep your changes and reset ${getReferenceLabel(context.destination)} to ${getReferenceLabel(
 						state.reference,
 					)}`,
@@ -213,8 +215,8 @@ export class ResetGitCommand extends QuickCommand<State> {
 					)}`,
 				}),
 				createFlagsQuickPickItem<Flags>(state.flags, ['--hard'], {
-					label: `Hard ${this.title}`,
-					description: '$(warning) --hard \u2022 discards ALL changes',
+					label: tf('git.hardReset', { title: this.title }, `Hard ${this.title}`),
+					description: t('git.hardResetDescription', '$(warning) --hard • discards ALL changes'),
 					detail: `Will discard ALL changes and reset ${getReferenceLabel(context.destination)} to ${getReferenceLabel(
 						state.reference,
 					)}`,

@@ -4,6 +4,7 @@ import type { Container } from '../container';
 import { CommandQuickPickItem } from '../quickpicks/items/common';
 import { showReferencePicker2 } from '../quickpicks/referencePicker';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
+import { t, tf } from '../system/i18n';
 import { command, executeCommand } from '../system/-webview/command';
 import { getNodeRepoPath } from '../views/nodes/abstract/viewNode';
 import type { WebviewPanelShowCommandArgs } from '../webviews/webviewsController';
@@ -39,7 +40,7 @@ export class RecomposeBranchCommand extends GlCommandBase {
 			// Get repository path using picker fallback
 			const repoPath =
 				args?.repoPath ??
-				(await getBestRepositoryOrShowPicker(this.container, undefined, undefined, 'Recompose Branch'))?.path;
+				(await getBestRepositoryOrShowPicker(this.container, undefined, undefined, t('git.recomposeBranch', 'Recompose Branch')))?.path;
 			if (!repoPath) return;
 
 			args = { ...args };
@@ -49,8 +50,8 @@ export class RecomposeBranchCommand extends GlCommandBase {
 			if (!branchName) {
 				const result = await showReferencePicker2(
 					repoPath,
-					'Recompose Branch',
-					'Choose a branch to recompose',
+					t('git.recomposeBranch', 'Recompose Branch'),
+					t('git.chooseBranchToRecompose', 'Choose a branch to recompose'),
 					{
 						include: ['branches'],
 						sort: { branches: { current: true } },
@@ -69,20 +70,20 @@ export class RecomposeBranchCommand extends GlCommandBase {
 			// Validate that the repository exists
 			const repo = this.container.git.getRepository(repoPath);
 			if (!repo) {
-				void window.showErrorMessage('Repository not found');
+				void window.showErrorMessage(t('git.repositoryNotFound', 'Repository not found'));
 				return;
 			}
 
 			// Validate that the branch exists
 			const branch = await repo.git.branches.getBranch(branchName);
 			if (!branch) {
-				void window.showErrorMessage(`Branch '${branchName}' not found`);
+				void window.showErrorMessage(tf('git.branchNotFound', { branchName: branchName }, `Branch '${branchName}' not found`));
 				return;
 			}
 
 			// Check if branch is remote-only
 			if (branch.remote && !branch.upstream) {
-				void window.showErrorMessage(`Cannot recompose remote-only branch '${branchName}'`);
+				void window.showErrorMessage(tf('git.cannotRecomposeRemoteOnlyBranch', { branchName: branchName }, `Cannot recompose remote-only branch '${branchName}'`));
 				return;
 			}
 
@@ -94,7 +95,7 @@ export class RecomposeBranchCommand extends GlCommandBase {
 				branchName: branchName,
 			});
 		} catch (ex) {
-			void window.showErrorMessage(`Failed to recompose branch: ${ex}`);
+			void window.showErrorMessage(tf('git.failedToRecomposeBranch', { error: String(ex) }, `Failed to recompose branch: ${ex}`));
 		}
 	}
 }

@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { CancellationToken, ConfigurationChangeEvent, Disposable } from 'vscode';
 import { ProgressLocation, TreeItem, TreeItemCollapsibleState, window } from 'vscode';
 import type { RemotesViewConfig, ViewBranchesLayout, ViewFilesLayout } from '../config';
@@ -60,7 +61,7 @@ export class RemotesViewNode extends RepositoriesSubscribeableNode<RemotesView, 
 
 			const repositories = await this.view.getFilteredRepositories();
 			if (!repositories.length) {
-				this.view.message = 'No remotes could be found.';
+				this.view.message = t('views.noRemotesFound', 'No remotes could be found.');
 				return [];
 			}
 
@@ -74,7 +75,7 @@ export class RemotesViewNode extends RepositoriesSubscribeableNode<RemotesView, 
 
 			const remotes = await child.repo.git.remotes.getRemotes();
 			if (!remotes.length) {
-				this.view.message = 'No remotes could be found.';
+				this.view.message = t('views.noRemotesFound', 'No remotes could be found.');
 				void child.ensureSubscription();
 
 				return [];
@@ -89,7 +90,7 @@ export class RemotesViewNode extends RepositoriesSubscribeableNode<RemotesView, 
 	}
 
 	getTreeItem(): TreeItem {
-		const item = new TreeItem('Remotes', TreeItemCollapsibleState.Expanded);
+		const item = new TreeItem(t('views.remotes', 'Remotes'), TreeItemCollapsibleState.Expanded);
 		return item;
 	}
 }

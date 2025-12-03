@@ -1,3 +1,4 @@
+import { t } from '../../../../system/i18n';
 import { chmod, mkdir, readFile, writeFile } from 'fs/promises';
 import { dirname, resolve, sep } from 'path';
 import { window } from 'vscode';
@@ -101,8 +102,8 @@ export async function runCLICommand(args: string[], options?: { cwd?: string }):
 }
 
 export async function showManualMcpSetupPrompt(message: string): Promise<void> {
-	const learnMore = { title: 'View Setup Instructions' };
-	const cancel = { title: 'Cancel', isCloseAffordance: true };
+	const learnMore = { title: t('git.viewSetupInstructions', 'View Setup Instructions') };
+	const cancel = { title: t('git.cancel', 'Cancel'), isCloseAffordance: true };
 	const result = await window.showErrorMessage(message, { modal: true }, learnMore, cancel);
 
 	if (result === learnMore) {

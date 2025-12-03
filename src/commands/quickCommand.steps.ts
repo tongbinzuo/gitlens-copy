@@ -1,3 +1,4 @@
+import { t, tf } from '../system/i18n';
 import type { QuickInputButton, QuickPick, QuickPickItem } from 'vscode';
 import { ThemeIcon } from 'vscode';
 import { GlyphChars, quickPickTitleMaxChars } from '../constants';
@@ -546,7 +547,7 @@ export function getValidateGitReferenceFn(
 			if (allowRevs) {
 				quickpick.items = [
 					createDirectiveQuickPickItem(Directive.Noop, true, {
-						label: 'Enter a reference or commit SHA',
+						label: t('git.enterReferenceOrCommitSHA', 'Enter a reference or commit SHA'),
 					}),
 				];
 				return true;
@@ -588,14 +589,14 @@ export async function* inputBranchNameStep<
 ): AsyncStepResultGenerator<string> {
 	const step = createInputStep({
 		title: appendReposToTitle(options.title ?? context.title, state, context),
-		placeholder: options.placeholder ?? 'Branch name',
+		placeholder: options.placeholder ?? t('git.branchName', 'Branch name'),
 		value: options.value,
-		prompt: options.prompt ?? 'Please provide a new branch name',
+		prompt: options.prompt ?? t('git.pleaseProvideNewBranchName', 'Please provide a new branch name'),
 		validate: async (value: string | undefined): Promise<[boolean, string | undefined]> => {
 			if (value == null) return [false, undefined];
 
 			value = value.trim();
-			if (value.length === 0) return [false, 'Please enter a valid branch name'];
+			if (value.length === 0) return [false, t('git.pleaseEnterValidBranchName', 'Please enter a valid branch name')];
 
 			if ('repo' in state) {
 				const valid = await state.repo.git.refs.checkIfCouldBeValidBranchOrTagName(value);
@@ -654,10 +655,10 @@ export async function* inputRemoteNameStep<
 			if (value == null) return [false, undefined];
 
 			value = value.trim();
-			if (value.length === 0) return [false, 'Please enter a valid remote name'];
+			if (value.length === 0) return [false, t('git.pleaseEnterValidRemoteName', 'Please enter a valid remote name')];
 
 			const valid = !/[^a-zA-Z0-9-_.]/.test(value);
-			if (!valid) return [false, `'${value}' isn't a valid remote name`];
+			if (!valid) return [false, tf('git.isNotValidRemoteName', { value }, `'${value}' isn't a valid remote name`)];
 
 			if ('repo' in state) {
 				const alreadyExists =
@@ -696,10 +697,10 @@ export async function* inputRemoteUrlStep<
 			if (value == null) return [false, undefined];
 
 			value = value.trim();
-			if (value.length === 0) return [false, 'Please enter a valid remote URL'];
+			if (value.length === 0) return [false, t('git.pleaseEnterValidRemoteURL', 'Please enter a valid remote URL')];
 
 			const valid = remoteUrlRegex.test(value);
-			return [valid, valid ? undefined : `'${value}' isn't a valid remote URL`];
+			return [valid, valid ? undefined : tf('git.isNotValidRemoteURL', { value }, `'${value}' isn't a valid remote URL`)];
 		},
 	});
 
@@ -786,7 +787,7 @@ export function* pickBranchStep<
 
 	const step = createPickStep<BranchQuickPickItem>({
 		title: appendReposToTitle(title ?? context.title, state, context),
-		placeholder: count => (!count ? `No branches found in ${state.repo.name}` : placeholder),
+		placeholder: count => (!count ? tf('git.noBranchesFoundIn', { repoName: state.repo.name }, `No branches found in ${state.repo.name}`) : placeholder),
 		matchOnDetail: true,
 		items: items,
 		onDidClickItemButton: (_quickpick, button, { item }) => {
@@ -860,7 +861,7 @@ export function* pickOrResetBranchStep<
 
 	const step = createPickStep<BranchQuickPickItem>({
 		title: appendReposToTitle(title ?? context.title, state, context),
-		placeholder: count => (!count ? `No branches found in ${state.repo.name}` : placeholder),
+		placeholder: count => (!count ? tf('git.noBranchesFoundIn', { repoName: state.repo.name }, `No branches found in ${state.repo.name}`) : placeholder),
 		matchOnDetail: true,
 		items: items,
 		additionalButtons: resetButton ? [resetButton] : [],

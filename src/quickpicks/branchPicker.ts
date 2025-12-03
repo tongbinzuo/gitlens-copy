@@ -3,6 +3,7 @@ import { window } from 'vscode';
 import { getBranches } from '../commands/quickCommand.steps';
 import type { GitBranch } from '../git/models/branch';
 import type { Repository } from '../git/models/repository';
+import { t } from '../system/i18n';
 import { getQuickPickIgnoreFocusOut } from '../system/-webview/vscode';
 import type { BranchQuickPickItem } from './items/gitWizard';
 
@@ -71,7 +72,7 @@ export async function showNewBranchPicker(
 				input.onDidAccept(() => {
 					const value = input.value.trim();
 					if (value == null) {
-						input.validationMessage = 'Please enter a valid branch name';
+						input.validationMessage = t('git.pleaseEnterValidBranchName', 'Please enter a valid branch name');
 						return;
 					}
 
@@ -81,7 +82,7 @@ export async function showNewBranchPicker(
 
 			input.title = title;
 			input.placeholder = placeholder;
-			input.prompt = 'Enter a name for the new branch';
+			input.prompt = t('git.enterNameForNewBranch', 'Enter a name for the new branch');
 
 			input.show();
 		});
@@ -105,8 +106,7 @@ export async function showNewOrSelectBranchPicker(
 	// TODO: needs updating
 	const createNewBranch = {
 		label: t('actions.createNewBranch'),
-		description:
-			'Creates a branch to apply the Cloud Patch to. (Typing an existing branch name will use that branch.)',
+		description: t('git.createsBranchToApplyCloudPatch', 'Creates a branch to apply the Cloud Patch to. (Typing an existing branch name will use that branch.)'),
 	};
 	const selectExistingBranch = {
 		label: t('actions.selectExistingBranch'),
@@ -132,7 +132,7 @@ export async function showNewOrSelectBranchPicker(
 			);
 
 			quickpick.title = title;
-			quickpick.placeholder = 'Choose a branch option';
+			quickpick.placeholder = t('git.chooseBranchOption', 'Choose a branch option');
 			quickpick.matchOnDescription = true;
 			quickpick.matchOnDetail = true;
 			quickpick.items = items;
@@ -141,9 +141,9 @@ export async function showNewOrSelectBranchPicker(
 		});
 
 		if (pick === createNewBranch) {
-			return await showNewBranchPicker(title, 'Enter a name for the new branch', repository);
+			return await showNewBranchPicker(title, t('git.enterNameForNewBranch', 'Enter a name for the new branch'), repository);
 		} else if (pick === selectExistingBranch) {
-			return await showBranchPicker(title, 'Choose an existing branch', repository);
+			return await showBranchPicker(title, t('git.chooseExistingBranch', 'Choose an existing branch'), repository);
 		}
 
 		return undefined;

@@ -1,3 +1,4 @@
+import { t, tf } from '../../../system/i18n';
 import type { ProgressOptions } from 'vscode';
 import { ProgressLocation, Uri, window } from 'vscode';
 import { Schemes } from '../../../constants';
@@ -89,13 +90,15 @@ export async function ensurePullRequestRemote(
 
 	if (found) return true;
 
-	const confirm = { title: 'Add Remote' };
-	const cancel = { title: 'Cancel', isCloseAffordance: true };
+	const confirm = { title: t('git.addRemote', 'Add Remote') };
+	const cancel = { title: t('git.cancel', 'Cancel'), isCloseAffordance: true };
 	if (!options?.silent) {
+		const promptMessage = options?.promptMessage ?? tf('git.unableToFindRemoteForPRNumber', { prId: String(pr.id) }, `Unable to find a remote for PR #${pr.id}.`);
 		const result = await window.showInformationMessage(
-			`${
-				options?.promptMessage ?? `Unable to find a remote for PR #${pr.id}.`
-			}\nWould you like to add a remote for '${identity.provider.repoDomain}?`,
+			tf('git.unableToFindRemoteForPR', {
+				message: promptMessage,
+				repoDomain: identity.provider.repoDomain,
+			}, `${promptMessage}\nWould you like to add a remote for '${identity.provider.repoDomain}?`),
 			{ modal: true },
 			confirm,
 			cancel,

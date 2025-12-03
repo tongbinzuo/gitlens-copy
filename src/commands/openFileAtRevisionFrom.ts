@@ -9,6 +9,7 @@ import { showNoRepositoryWarningMessage } from '../messages';
 import { showReferencePicker } from '../quickpicks/referencePicker';
 import { showStashPicker } from '../quickpicks/stashPicker';
 import { command } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { pad } from '../system/string';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -34,7 +35,7 @@ export class OpenFileAtRevisionFromCommand extends ActiveEditorCommand {
 
 		const gitUri = await GitUri.fromUri(uri);
 		if (!gitUri.repoPath) {
-			void showNoRepositoryWarningMessage('Unable to open file revision');
+			void showNoRepositoryWarningMessage(t('git.unableToOpenFileRevision', 'Unable to open file revision'));
 			return;
 		}
 
@@ -49,11 +50,11 @@ export class OpenFileAtRevisionFromCommand extends ActiveEditorCommand {
 			if (args?.stash) {
 				const path = svc.getRelativePath(gitUri, gitUri.repoPath);
 
-				const title = `Open Changes with Stash${pad(GlyphChars.Dot, 2, 2)}`;
+				const title = `${t('git.openChangesWithStash', 'Open Changes with Stash')}${pad(GlyphChars.Dot, 2, 2)}`;
 				const pick = await showStashPicker(
 					svc.stash?.getStash(),
 					`${title}${gitUri.getFormattedFileName({ truncateTo: quickPickTitleMaxChars - title.length })}`,
-					'Choose a stash to compare with',
+					t('git.chooseStashToCompare', 'Choose a stash to compare with'),
 					// Stashes should always come with files, so this should be fine (but protect it just in case)
 					{
 						filter: c => c.anyFiles?.some(f => f.path === path || f.originalPath === path) ?? true,
@@ -63,11 +64,11 @@ export class OpenFileAtRevisionFromCommand extends ActiveEditorCommand {
 
 				args.reference = pick;
 			} else {
-				const title = `Open File at Branch or Tag${pad(GlyphChars.Dot, 2, 2)}`;
+				const title = `${t('git.openFileAtBranchOrTag', 'Open File at Branch or Tag')}${pad(GlyphChars.Dot, 2, 2)}`;
 				const pick = await showReferencePicker(
 					gitUri.repoPath,
 					`${title}${gitUri.getFormattedFileName({ truncateTo: quickPickTitleMaxChars - title.length })}`,
-					'Choose a branch or tag to open the file revision from',
+					t('git.chooseBranchOrTagToOpenFile', 'Choose a branch or tag to open the file revision from'),
 					{
 						allowedAdditionalInput: { rev: true },
 						keyboard: {

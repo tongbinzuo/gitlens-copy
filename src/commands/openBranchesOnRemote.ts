@@ -5,6 +5,7 @@ import { RemoteResourceType } from '../git/models/remoteResource';
 import { showGenericErrorMessage } from '../messages';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command, executeCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -45,7 +46,7 @@ export class OpenBranchesOnRemoteCommand extends ActiveEditorCommand {
 				this.container,
 				gitUri,
 				editor,
-				args?.clipboard ? 'Copy Remote Branches URL' : 'Open Branches on Remote',
+				args?.clipboard ? t('git.copyRemoteBranchesUrl', 'Copy Remote Branches URL') : t('git.openBranchesOnRemote', 'Open Branches on Remote'),
 			)
 		)?.path;
 		if (!repoPath) return;
@@ -61,7 +62,7 @@ export class OpenBranchesOnRemoteCommand extends ActiveEditorCommand {
 			}));
 		} catch (ex) {
 			Logger.error(ex, 'OpenBranchesOnRemoteCommand');
-			void showGenericErrorMessage('Unable to open branches on remote provider');
+			void showGenericErrorMessage(t('git.unableToOpenBranchesOnRemote', 'Unable to open branches on remote provider'));
 		}
 	}
 }

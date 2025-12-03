@@ -1,6 +1,7 @@
 import { env, window } from 'vscode';
 import type { Container } from '../container';
 import { shortenRevision } from '../git/utils/revision.utils';
+import { t, tf } from '../system/i18n';
 import { command } from '../system/-webview/command';
 import { openUrl } from '../system/-webview/vscode/uris';
 import { GlCommandBase } from './commandBase';
@@ -45,7 +46,7 @@ export class OpenPullRequestOnRemoteCommand extends GlCommandBase {
 
 			const pr = await integration.getPullRequestForCommit(remote.provider.repoDesc, args.ref);
 			if (pr == null) {
-				void window.showInformationMessage(`No pull request associated with '${shortenRevision(args.ref)}'`);
+				void window.showInformationMessage(tf('git.noPullRequestAssociated', { ref: shortenRevision(args.ref) }, `No pull request associated with '${shortenRevision(args.ref)}'`));
 				return;
 			}
 

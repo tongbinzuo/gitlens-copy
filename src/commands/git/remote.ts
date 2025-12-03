@@ -129,7 +129,7 @@ export class RemoteGitCommand extends QuickCommand<State> {
 
 	constructor(container: Container, args?: RemoteGitCommandArgs) {
 		super(container, 'remote', 'remote', 'Remote', {
-			description: 'add, prune, or remove remotes',
+			description: t('git.remoteDescription', 'add, prune, or remove remotes'),
 		});
 
 		let counter = 0;
@@ -260,19 +260,19 @@ export class RemoteGitCommand extends QuickCommand<State> {
 			items: [
 				{
 					label: 'add',
-					description: 'adds a new remote',
+					description: t('git.addsNewRemote', 'adds a new remote'),
 					picked: state.subcommand === 'add',
 					item: 'add',
 				},
 				{
 					label: 'prune',
-					description: 'prunes remote branches on the specified remote',
+					description: t('git.prunesRemoteBranches', 'prunes remote branches on the specified remote'),
 					picked: state.subcommand === 'prune',
 					item: 'prune',
 				},
 				{
 					label: 'remove',
-					description: 'removes the specified remote',
+					description: t('git.removesSpecifiedRemote', 'removes the specified remote'),
 					picked: state.subcommand === 'remove',
 					item: 'remove',
 				},
@@ -294,7 +294,7 @@ export class RemoteGitCommand extends QuickCommand<State> {
 		while (this.canStepsContinue(state)) {
 			if (state.counter < 3 || state.name == null || alreadyExists) {
 				const result = yield* inputRemoteNameStep(state, context, {
-					placeholder: 'Please provide a name for the remote',
+					placeholder: t('git.pleaseProvideRemoteName', 'Please provide a name for the remote'),
 					value: state.name,
 				});
 				if (result === StepResultBreak) continue;
@@ -311,7 +311,7 @@ export class RemoteGitCommand extends QuickCommand<State> {
 
 			if (state.counter < 4 || state.url == null) {
 				const result = yield* inputRemoteUrlStep(state, context, {
-					placeholder: 'Please provide a URL for the remote',
+					placeholder: t('git.pleaseProvideRemoteUrl', 'Please provide a URL for the remote'),
 					value: state.url,
 				});
 				if (result === StepResultBreak) continue;
@@ -375,7 +375,7 @@ export class RemoteGitCommand extends QuickCommand<State> {
 			if (state.counter < 3 || state.remote == null) {
 				const result = yield* pickRemoteStep(state, context, {
 					picked: state.remote?.name,
-					placeholder: 'Choose remote to remove',
+					placeholder: t('git.chooseRemoteToRemove', 'Choose remote to remove'),
 				});
 				// Always break on the first step (so we will go back)
 				if (result === StepResultBreak) break;
@@ -406,7 +406,7 @@ export class RemoteGitCommand extends QuickCommand<State> {
 			[
 				{
 					label: context.title,
-					detail: `Will remove remote '${state.remote.name}'`,
+					detail: tf('git.willRemoveRemote', { remote: state.remote.name }, `Will remove remote '${state.remote.name}'`),
 				},
 			],
 			context,
@@ -431,7 +431,7 @@ export class RemoteGitCommand extends QuickCommand<State> {
 			if (state.counter < 3 || state.remote == null) {
 				const result = yield* pickRemoteStep(state, context, {
 					picked: state.remote?.name,
-					placeholder: 'Choose a remote to prune',
+					placeholder: t('git.chooseRemoteToPrune', 'Choose a remote to prune'),
 				});
 				// Always break on the first step (so we will go back)
 				if (result === StepResultBreak) break;
@@ -457,7 +457,7 @@ export class RemoteGitCommand extends QuickCommand<State> {
 			[
 				{
 					label: context.title,
-					detail: `Will prune remote '${state.remote.name}'`,
+					detail: tf('git.willPruneRemote', { remote: state.remote.name }, `Will prune remote '${state.remote.name}'`),
 				},
 			],
 			context,

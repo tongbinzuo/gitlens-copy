@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { Uri } from 'vscode';
 import type { GlCommands } from '../../constants.commands';
 import type { GitReference } from '../../git/models/reference';
@@ -64,28 +65,28 @@ export const PaidDeepLinkTypes: DeepLinkType[] = [];
 export function deepLinkTypeToString(type: DeepLinkType): string {
 	switch (type) {
 		case DeepLinkType.Branch:
-			return 'Branch';
+			return t('git.branch', 'Branch');
 		case DeepLinkType.Command:
-			return 'Command';
+			return t('git.command', 'Command');
 		case DeepLinkType.Commit:
-			return 'Commit';
+			return t('git.commit', 'Commit');
 		case DeepLinkType.Comparison:
-			return 'Comparison';
+			return t('git.comparison', 'Comparison');
 		case DeepLinkType.Draft:
-			return 'Cloud Patch';
+			return t('git.cloudPatch', 'Cloud Patch');
 		case DeepLinkType.File:
-			return 'File';
+			return t('git.file', 'File');
 		case DeepLinkType.Integrations:
-			return 'Integrations';
+			return t('git.integrations', 'Integrations');
 		case DeepLinkType.Repository:
-			return 'Repository';
+			return t('git.repository', 'Repository');
 		case DeepLinkType.Tag:
-			return 'Tag';
+			return t('git.tag', 'Tag');
 		case DeepLinkType.Workspace:
-			return 'Workspace';
+			return t('git.workspace', 'Workspace');
 		default:
 			debugger;
-			return 'Unknown';
+			return t('git.unknown', 'Unknown');
 	}
 }
 
@@ -487,30 +488,30 @@ export interface DeepLinkProgress {
 }
 
 export const deepLinkStateToProgress: Record<string, DeepLinkProgress> = {
-	[DeepLinkServiceState.Idle]: { message: 'Done.', increment: 100 },
-	[DeepLinkServiceState.AccountCheck]: { message: 'Checking account...', increment: 1 },
-	[DeepLinkServiceState.PlanCheck]: { message: 'Checking plan...', increment: 2 },
-	[DeepLinkServiceState.TypeMatch]: { message: 'Matching link type...', increment: 5 },
-	[DeepLinkServiceState.RepoMatch]: { message: 'Finding a matching repository...', increment: 10 },
-	[DeepLinkServiceState.CloneOrAddRepo]: { message: 'Adding repository...', increment: 20 },
-	[DeepLinkServiceState.AddedRepoMatch]: { message: 'Finding a matching repository...', increment: 25 },
-	[DeepLinkServiceState.RemoteMatch]: { message: 'Finding a matching remote...', increment: 30 },
-	[DeepLinkServiceState.AddRemote]: { message: 'Adding remote...', increment: 40 },
-	[DeepLinkServiceState.TargetMatch]: { message: 'finding a matching target...', increment: 50 },
-	[DeepLinkServiceState.Fetch]: { message: 'Fetching...', increment: 60 },
-	[DeepLinkServiceState.FetchedTargetMatch]: { message: 'Finding a matching target...', increment: 65 },
-	[DeepLinkServiceState.MaybeOpenRepo]: { message: 'Opening repository...', increment: 70 },
-	[DeepLinkServiceState.RepoOpening]: { message: 'Opening repository...', increment: 75 },
-	[DeepLinkServiceState.GoToTarget]: { message: 'Opening target...', increment: 80 },
-	[DeepLinkServiceState.OpenGraph]: { message: 'Opening graph...', increment: 90 },
-	[DeepLinkServiceState.OpenComparison]: { message: 'Opening comparison...', increment: 90 },
-	[DeepLinkServiceState.OpenDraft]: { message: 'Opening cloud patch...', increment: 90 },
-	[DeepLinkServiceState.OpenWorkspace]: { message: 'Opening workspace...', increment: 90 },
-	[DeepLinkServiceState.OpenFile]: { message: 'Opening file...', increment: 90 },
-	[DeepLinkServiceState.OpenInspect]: { message: 'Opening inspect...', increment: 90 },
-	[DeepLinkServiceState.SwitchToRef]: { message: 'Switching to ref...', increment: 90 },
-	[DeepLinkServiceState.RunCommand]: { message: 'Running command...', increment: 90 },
-	[DeepLinkServiceState.OpenAllPrChanges]: { message: 'Opening all PR changes...', increment: 90 },
-	[DeepLinkServiceState.DeleteBranch]: { message: 'Deleting branch...', increment: 90 },
-	[DeepLinkServiceState.ConnectCloudIntegrations]: { message: 'Connecting cloud integrations...', increment: 90 },
+	[DeepLinkServiceState.Idle]: { message: t('git.done', 'Done.'), increment: 100 },
+	[DeepLinkServiceState.AccountCheck]: { message: t('git.checkingAccount', 'Checking account...'), increment: 1 },
+	[DeepLinkServiceState.PlanCheck]: { message: t('git.checkingPlan', 'Checking plan...'), increment: 2 },
+	[DeepLinkServiceState.TypeMatch]: { message: t('git.matchingLinkType', 'Matching link type...'), increment: 5 },
+	[DeepLinkServiceState.RepoMatch]: { message: t('git.findingMatchingRepository', 'Finding a matching repository...'), increment: 10 },
+	[DeepLinkServiceState.CloneOrAddRepo]: { message: t('git.addingRepository', 'Adding repository...'), increment: 20 },
+	[DeepLinkServiceState.AddedRepoMatch]: { message: t('git.findingMatchingRepository', 'Finding a matching repository...'), increment: 25 },
+	[DeepLinkServiceState.RemoteMatch]: { message: t('git.findingMatchingRemote', 'Finding a matching remote...'), increment: 30 },
+	[DeepLinkServiceState.AddRemote]: { message: t('git.addingRemote', 'Adding remote...'), increment: 40 },
+	[DeepLinkServiceState.TargetMatch]: { message: t('git.findingMatchingTarget', 'finding a matching target...'), increment: 50 },
+	[DeepLinkServiceState.Fetch]: { message: t('git.fetching', 'Fetching...'), increment: 60 },
+	[DeepLinkServiceState.FetchedTargetMatch]: { message: t('git.findingMatchingTarget', 'Finding a matching target...'), increment: 65 },
+	[DeepLinkServiceState.MaybeOpenRepo]: { message: t('git.openingRepository', 'Opening repository...'), increment: 70 },
+	[DeepLinkServiceState.RepoOpening]: { message: t('git.openingRepository', 'Opening repository...'), increment: 75 },
+	[DeepLinkServiceState.GoToTarget]: { message: t('git.openingTarget', 'Opening target...'), increment: 80 },
+	[DeepLinkServiceState.OpenGraph]: { message: t('git.openingGraph', 'Opening graph...'), increment: 90 },
+	[DeepLinkServiceState.OpenComparison]: { message: t('git.openingComparison', 'Opening comparison...'), increment: 90 },
+	[DeepLinkServiceState.OpenDraft]: { message: t('git.openingCloudPatch', 'Opening cloud patch...'), increment: 90 },
+	[DeepLinkServiceState.OpenWorkspace]: { message: t('git.openingWorkspace', 'Opening workspace...'), increment: 90 },
+	[DeepLinkServiceState.OpenFile]: { message: t('git.openingFile', 'Opening file...'), increment: 90 },
+	[DeepLinkServiceState.OpenInspect]: { message: t('git.openingInspect', 'Opening inspect...'), increment: 90 },
+	[DeepLinkServiceState.SwitchToRef]: { message: t('git.switchingToRef', 'Switching to ref...'), increment: 90 },
+	[DeepLinkServiceState.RunCommand]: { message: t('git.runningCommand', 'Running command...'), increment: 90 },
+	[DeepLinkServiceState.OpenAllPrChanges]: { message: t('git.openingAllPrChanges', 'Opening all PR changes...'), increment: 90 },
+	[DeepLinkServiceState.DeleteBranch]: { message: t('git.deletingBranch', 'Deleting branch...'), increment: 90 },
+	[DeepLinkServiceState.ConnectCloudIntegrations]: { message: t('git.connectingCloudIntegrations', 'Connecting cloud integrations...'), increment: 90 },
 };

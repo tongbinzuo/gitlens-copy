@@ -26028,7 +26028,7 @@
 				},
 				{
 					"id": "gitlensInspect",
-					"title": "GitLens Inspect",
+					"title": "%gitlens.viewsContainer.gitlensInspect.title%",
 					"icon": "$(gitlens-gitlens-inspect)"
 				},
 				{
@@ -26418,7 +26418,7 @@
 				{
 					"type": "webview",
 					"id": "gitlens.views.commitDetails",
-					"name": "Inspect",
+					"name": "%gitlens.views.commitDetails.name%",
 					"when": "!gitlens:disabled",
 					"contextualTitle": "GitLens",
 					"icon": "$(gitlens-commit-view)",
@@ -26427,7 +26427,7 @@
 				},
 				{
 					"id": "gitlens.views.pullRequest",
-					"name": "Pull Request",
+					"name": "%gitlens.views.pullRequest.name%",
 					"when": "!gitlens:disabled && gitlens:views:pullRequest:visible",
 					"contextualTitle": "GitLens",
 					"icon": "$(git-pull-request)",
@@ -26436,7 +26436,7 @@
 				},
 				{
 					"id": "gitlens.views.lineHistory",
-					"name": "Line History",
+					"name": "%gitlens.views.lineHistory.name%",
 					"when": "!gitlens:disabled && !gitlens:hasVirtualFolders",
 					"contextualTitle": "GitLens",
 					"icon": "$(gitlens-history-view)",
@@ -26445,7 +26445,7 @@
 				},
 				{
 					"id": "gitlens.views.fileHistory",
-					"name": "File History",
+					"name": "%gitlens.views.fileHistory.name%",
 					"when": "!gitlens:disabled && !(config.gitlens.views.scm.grouped.views.fileHistory || gitlens:views:scm:grouped:views:fileHistory)",
 					"contextualTitle": "GitLens",
 					"icon": "$(gitlens-history-view)",
@@ -26455,7 +26455,7 @@
 				{
 					"type": "webview",
 					"id": "gitlens.views.timeline",
-					"name": "Visual File History",
+					"name": "%gitlens.views.timeline.name%",
 					"when": "!gitlens:disabled && !gitlens:plus:disabled",
 					"contextualTitle": "GitLens",
 					"icon": "$(graph-scatter)",
@@ -26464,7 +26464,7 @@
 				},
 				{
 					"id": "gitlens.views.searchAndCompare",
-					"name": "Search & Compare",
+					"name": "%gitlens.views.searchAndCompare.name%",
 					"when": "!gitlens:disabled && !(config.gitlens.views.scm.grouped.views.searchAndCompare || gitlens:views:scm:grouped:views:searchAndCompare)",
 					"contextualTitle": "GitLens",
 					"icon": "$(gitlens-search-view)",

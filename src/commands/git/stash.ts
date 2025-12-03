@@ -20,6 +20,7 @@ import { formatPath } from '../../system/-webview/formatPath';
 import { getLoggableName, Logger } from '../../system/logger';
 import { startLogScope } from '../../system/logger.scope';
 import { defer } from '../../system/promise';
+import { t } from '../../system/i18n';
 import { pad, pluralize } from '../../system/string';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
 import type {
@@ -277,7 +278,7 @@ export class StashGitCommand extends QuickCommand<State> {
 			items: [
 				{
 					label: 'apply',
-					description: 'integrates changes from the specified stash into the current branch',
+					description: t('git.applyDescription', 'integrates changes from the specified stash into the current branch'),
 					picked: state.subcommand === 'apply',
 					item: 'apply',
 				},

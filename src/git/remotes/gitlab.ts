@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { Range, Uri } from 'vscode';
 import type {
 	Autolink,
@@ -66,20 +67,20 @@ export class GitLabRemote extends RemoteProvider<GitLabRepositoryDescriptor> {
 					url: this.issueLinkPattern,
 					alphanumeric: false,
 					ignoreCase: false,
-					title: `Open Issue #<num> on ${this.name}`,
+					title: tf('git.openIssueOn', { name: this.name }, `Open Issue #<num> on ${this.name}`),
 
 					type: 'issue',
-					description: `${this.name} Issue #<num>`,
+					description: tf('git.issueOn', { name: this.name }, `${this.name} Issue #<num>`),
 				},
 				{
 					prefix: '!',
 					url: `${this.baseUrl}/-/merge_requests/<num>`,
 					alphanumeric: false,
 					ignoreCase: false,
-					title: `Open Merge Request !<num> on ${this.name}`,
+					title: tf('git.openMergeRequestOn', { name: this.name }, `Open Merge Request !<num> on ${this.name}`),
 
 					type: 'pullrequest',
-					description: `${this.name} Merge Request !<num>`,
+					description: tf('git.mergeRequestOn', { name: this.name }, `${this.name} Merge Request !<num>`),
 				},
 				{
 					tokenize: (
@@ -96,7 +97,7 @@ export class GitLabRemote extends RemoteProvider<GitLabRepositoryDescriptor> {
 									const url = encodeUrl(
 										`${this.protocol}://${this.domain}/${unescapeMarkdown(repo)}/-/issues/${num}`,
 									);
-									const title = ` "Open Issue #${num} from ${repo} on ${this.name}"`;
+									const title = ` "${tf('git.openIssueFrom', { num, repo, name: this.name }, `Open Issue #${num} from ${repo} on ${this.name}`)}"`;
 
 									const token = `\x00${tokenMapping.size}\x00`;
 									if (outputFormat === 'markdown') {
@@ -194,7 +195,7 @@ export class GitLabRemote extends RemoteProvider<GitLabRepositoryDescriptor> {
 										const url = encodeUrl(
 											`${this.protocol}://${this.domain}/${repo}/-/merge_requests/${num}`,
 										);
-										const title = ` "Open Merge Request !${num} from ${repo} on ${this.name}"`;
+										const title = ` "${tf('git.openMergeRequestFrom', { num, repo, name: this.name }, `Open Merge Request !${num} from ${repo} on ${this.name}`)}"`;
 
 										const token = `\x00${tokenMapping.size}\x00`;
 										if (outputFormat === 'markdown') {

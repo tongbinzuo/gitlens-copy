@@ -1,3 +1,4 @@
+import { t } from '../system/i18n';
 import type { Disposable, QuickInputButton, Uri } from 'vscode';
 import { ThemeIcon, window } from 'vscode';
 import type { Keys } from '../constants';
@@ -76,7 +77,7 @@ export async function showRevisionFilesPicker(
 		}
 
 		quickpick.title = options.title;
-		quickpick.placeholder = options?.placeholder ?? 'Search files by name';
+		quickpick.placeholder = options?.placeholder ?? t('git.searchFilesByName', 'Search files by name');
 		quickpick.matchOnDescription = true;
 
 		quickpick.value = value;
@@ -84,7 +85,7 @@ export async function showRevisionFilesPicker(
 		quickpick.show();
 
 		const allowFolders = options?.allowFolders ?? false;
-		const pickFolder: QuickInputButton = { iconPath: new ThemeIcon('folder-opened'), tooltip: 'Choose Folder' };
+		const pickFolder: QuickInputButton = { iconPath: new ThemeIcon('folder-opened'), tooltip: t('git.chooseFolder', 'Choose Folder') };
 
 		const tree = await container.git.getRepositoryService(repoPath).revision.getTreeForRevision(ref);
 		const items: RevisionQuickPickItem[] = [

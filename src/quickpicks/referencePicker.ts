@@ -13,6 +13,7 @@ import type { GitTag } from '../git/models/tag';
 import type { BranchSortOptions, TagSortOptions } from '../git/utils/-webview/sorting';
 import { isBranchReference, isRevisionReference, isTagReference } from '../git/utils/reference.utils';
 import type { KeyboardScope } from '../system/-webview/keyboard';
+import { t } from '../system/i18n';
 import { getQuickPickIgnoreFocusOut } from '../system/-webview/vscode';
 import type { QuickPickResult } from './items/common';
 import { createQuickPickSeparator } from './items/common';
@@ -68,11 +69,11 @@ export async function showReferencePicker2(
 	quickpick.title = title;
 	quickpick.placeholder =
 		allowRanges && allowRevs
-			? `${placeholder} (or enter a range, or a revision prefixed with #)`
+			? `${placeholder}${t('git.orEnterRangeOrRevision', ' (or enter a range, or a revision prefixed with #)')}`
 			: allowRanges
-				? `${placeholder} (or enter a range)`
+				? `${placeholder}${t('git.orEnterRange', ' (or enter a range)')}`
 				: allowRevs
-					? `${placeholder} (or enter a revision prefixed with #)`
+					? `${placeholder}${t('git.orEnterRevision', ' (or enter a revision prefixed with #)')}`
 					: placeholder;
 	quickpick.matchOnDescription = true;
 	if (options?.allowBack) {

@@ -8,6 +8,7 @@ import { createDirectiveQuickPickItem, Directive } from '../../quickpicks/items/
 import { showRepositoryPicker2 } from '../../quickpicks/repositoryPicker';
 import { configuration } from '../../system/-webview/configuration';
 import { getScopedCounter } from '../../system/counter';
+import { t } from '../../system/i18n';
 import { getSettledValue, isPromise } from '../../system/promise';
 import { compareSubstringIgnoreCase, equalsIgnoreCase, pluralize } from '../../system/string';
 import type { View } from '../viewBase';
@@ -93,7 +94,10 @@ export abstract class ActionMessageNodeBase extends CommandMessageNode {
 		contextValue?: AllowedContextValues,
 		resourceUri?: Uri,
 	) {
-		const command = { command: `gitlens.node.action:${actionCommandCounter.next()}`, title: 'Execute action' };
+		const command = {
+			command: `gitlens.node.action:${actionCommandCounter.next()}`,
+			title: t('views.executeAction', 'Execute action'),
+		};
 		super(view, parent, command, message, description, tooltip, iconPath, contextValue, resourceUri);
 
 		this._disposable = commands.registerCommand(command.command, this.action.bind(this));
@@ -151,7 +155,7 @@ export class GroupedHeaderNode extends ActionMessageNodeBase {
 		super(
 			view,
 			parent,
-			view.grouped ? view.name.toLocaleUpperCase() : 'Showing',
+			view.grouped ? view.name.toLocaleUpperCase() : t('views.showing', 'Showing'),
 			view.grouped ? view.description : undefined,
 			undefined,
 			undefined,
@@ -174,8 +178,8 @@ export class GroupedHeaderNode extends ActionMessageNodeBase {
 
 		const result = await showRepositoryPicker2(
 			this.view.container,
-			`Select Repository or Worktree to Show`,
-			`Choose a repository or worktree to show`,
+			t('views.selectRepositoryOrWorktreeToShow', 'Select Repository or Worktree to Show'),
+			t('views.chooseRepositoryOrWorktreeToShow', 'Choose a repository or worktree to show'),
 			repos,
 			{
 				picked: isFiltered ? (await this.view.getFilteredRepositories())?.[0] : undefined,
@@ -333,7 +337,7 @@ export abstract class PagerNode extends ViewNode<'pager'> {
 
 	override getCommand(): Command | undefined {
 		return {
-			title: 'Load more',
+			title: t('views.loadMore', 'Load more'),
 			command: 'gitlens.views.loadMoreChildren',
 			arguments: [this],
 		};
@@ -358,7 +362,7 @@ export class LoadMoreNode extends PagerNode {
 			options?.message ??
 				(options?.pageSize === 0
 					? `Load all ${GlyphChars.Space}${GlyphChars.Dash}${GlyphChars.Space} this may take a while`
-					: 'Load more'),
+					: t('views.loadMore', 'Load more')),
 			previousNode,
 			options,
 		);

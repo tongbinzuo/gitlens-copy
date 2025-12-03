@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { CancellationToken, QuickInputButton, QuickPick, QuickPickItem } from 'vscode';
 import { commands, QuickInputButtons, ThemeIcon, Uri } from 'vscode';
 import { getAvatarUri } from '../../avatars';
@@ -108,8 +109,8 @@ function isToggleSearchModeItem(item: LaunchpadQuickPickItem): item is ToggleSea
 
 const connectMoreIntegrationsItem: ConnectMoreIntegrationsQuickPickItem = {
 	type: 'integrations',
-	label: 'Connect an Additional Integration...',
-	detail: 'Connect additional integrations to view their pull requests in Launchpad',
+	label: t('launchpad.connectAdditionalIntegration', 'Connect an Additional Integration...'),
+	detail: t('launchpad.connectAdditionalIntegrationDetail', 'Connect additional integrations to view their pull requests in Launchpad'),
 };
 
 interface Context {
@@ -164,7 +165,7 @@ export class LaunchpadCommand extends QuickCommand<State> {
 
 	constructor(container: Container, args?: LaunchpadCommandArgs) {
 		super(container, 'launchpad', 'launchpad', `GitLens Launchpad\u00a0\u00a0${proBadge}`, {
-			description: 'focus on a pull request',
+			description: t('launchpad.focusOnPullRequest', 'focus on a pull request'),
 		});
 
 		if (
@@ -570,14 +571,20 @@ export class LaunchpadCommand extends QuickCommand<State> {
 
 			if (result?.error != null) {
 				return {
-					title: `${context.title} \u00a0\u2022\u00a0 Unable to Load Items`,
-					placeholder: `Unable to load items (${
+					title: tf('launchpad.unableToLoadItems', { title: context.title }, `${context.title} \u00a0\u2022\u00a0 Unable to Load Items`),
+					placeholder: tf('launchpad.unableToLoadItemsPlaceholder', {
+						error: result.error.name === 'HttpError' &&
+						'status' in result.error &&
+						typeof result.error.status === 'number'
+							? `${result.error.status} ${result.error.statusText ?? ''}`
+							: result.error.message ?? result.error.name ?? t('git.unknown', 'Unknown error'),
+					}, `Unable to load items (${
 						result.error.name === 'HttpError' &&
 						'status' in result.error &&
 						typeof result.error.status === 'number'
-							? `${result.error.status}: ${String(result.error)}`
-							: String(result.error)
-					})`,
+							? `${result.error.status} ${result.error.statusText ?? ''}`
+							: result.error.message ?? result.error.name ?? 'Unknown error'
+					})`),
 					items: [createDirectiveQuickPickItem(Directive.Cancel, undefined, { label: 'OK' })],
 				};
 			}
@@ -585,14 +592,14 @@ export class LaunchpadCommand extends QuickCommand<State> {
 			if (!result?.items.length) {
 				if (context.inSearch === 'mode') {
 					return {
-						title: `Search For Pull Request \u00a0\u2022\u00a0 ${context.title}`,
-						placeholder: 'Enter a term to search for a pull request to act on',
+						title: tf('launchpad.searchForPullRequest', { title: context.title }, `Search For Pull Request \u00a0\u2022\u00a0 ${context.title}`),
+						placeholder: t('launchpad.enterTermToSearchForPR', 'Enter a term to search for a pull request to act on'),
 						items: [
 							{
 								type: 'searchMode',
 								searchMode: false,
-								label: 'Cancel Searching',
-								detail: isFiltering ? 'No pull requests found' : 'Go back to Launchpad',
+								label: t('launchpad.cancelSearching', 'Cancel Searching'),
+								detail: isFiltering ? t('launchpad.noPullRequestsFound', 'No pull requests found') : t('launchpad.goBackToLaunchpad', 'Go back to Launchpad'),
 								alwaysShow: true,
 								picked: true,
 							} satisfies ToggleSearchModeQuickPickItem,
@@ -602,12 +609,12 @@ export class LaunchpadCommand extends QuickCommand<State> {
 
 				return {
 					title: context.title,
-					placeholder: 'All done! Take a vacation',
+					placeholder: t('launchpad.allDoneTakeVacation', 'All done! Take a vacation'),
 					items: [
 						{
 							type: 'searchMode',
 							searchMode: true,
-							label: 'Search for Pull Request...',
+							label: t('launchpad.searchForPullRequestLabel', 'Search for Pull Request...'),
 							alwaysShow: true,
 							picked: true,
 						} satisfies ToggleSearchModeQuickPickItem,
@@ -628,8 +635,8 @@ export class LaunchpadCommand extends QuickCommand<State> {
 				};
 
 				return {
-					title: `Search For Pull Request \u00a0\u2022\u00a0 ${context.title}`,
-					placeholder: 'Enter a term to search for a pull request to act on',
+					title: tf('launchpad.searchForPullRequest', { title: context.title }, `Search For Pull Request \u00a0\u2022\u00a0 ${context.title}`),
+					placeholder: t('launchpad.enterTermToSearchForPR', 'Enter a term to search for a pull request to act on'),
 					items: isFiltering ? [...items, offItem] : [offItem, ...items],
 				};
 			}
@@ -669,8 +676,8 @@ export class LaunchpadCommand extends QuickCommand<State> {
 							{
 								type: 'searchMode',
 								searchMode: false,
-								label: `Searching for "${quickpick.value}"...`,
-								detail: 'Click to cancel searching',
+								label: tf('launchpad.searchingFor', { value: quickpick.value }, `Searching for "${quickpick.value}"...`),
+								detail: t('launchpad.clickToCancelSearching', 'Click to cancel searching'),
 								alwaysShow: true,
 								picked: true,
 							} satisfies ToggleSearchModeQuickPickItem,

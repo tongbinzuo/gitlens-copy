@@ -21,6 +21,7 @@ import { createQuickPickSeparator } from '../../quickpicks/items/common';
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags';
 import { ensureArray } from '../../system/array';
+import { t } from '../../system/i18n';
 import { Logger } from '../../system/logger';
 import { pluralize } from '../../system/string';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase';
@@ -363,31 +364,34 @@ export class BranchGitCommand extends QuickCommand {
 			items: [
 				{
 					label: 'create',
-					description: 'creates a new branch',
+					description: t('branch.createsNewBranch', 'creates a new branch'),
 					picked: state.subcommand === 'create',
 					item: 'create',
 				},
 				{
 					label: 'delete',
-					description: 'deletes the specified branches',
+					description: t('branch.deletesSpecifiedBranches', 'deletes the specified branches'),
 					picked: state.subcommand === 'delete',
 					item: 'delete',
 				},
 				{
 					label: 'prune',
-					description: 'deletes local branches with missing upstreams',
+					description: t(
+						'branch.deletesLocalBranchesWithMissingUpstreams',
+						'deletes local branches with missing upstreams',
+					),
 					picked: state.subcommand === 'prune',
 					item: 'prune',
 				},
 				{
 					label: 'rename',
-					description: 'renames the specified branch',
+					description: t('branch.renamesSpecifiedBranch', 'renames the specified branch'),
 					picked: state.subcommand === 'rename',
 					item: 'rename',
 				},
 				{
 					label: 'upstream',
-					description: 'manages upstream tracking for a branch',
+					description: t('branch.managesUpstreamTracking', 'manages upstream tracking for a branch'),
 					picked: state.subcommand === 'upstream',
 					item: 'upstream',
 				},
@@ -406,9 +410,9 @@ export class BranchGitCommand extends QuickCommand {
 		while (this.canStepsContinue(state)) {
 			if (state.counter < 3 || state.reference == null) {
 				const result = yield* pickBranchOrTagStep(state, context, {
-					placeholder: `Choose a base to create the new branch from`,
+					placeholder: t('branch.chooseBaseToCreateBranch', 'Choose a base to create the new branch from'),
 					picked: state.reference?.ref ?? (await state.repo.git.branches.getBranch())?.ref,
-					title: 'Select Base to Create Branch From',
+					title: t('branch.selectBaseToCreateBranchFrom', 'Select Base to Create Branch From'),
 					value: isRevisionReference(state.reference) ? state.reference.ref : undefined,
 				});
 				// Always break on the first step (so we will go back)
@@ -526,7 +530,7 @@ export class BranchGitCommand extends QuickCommand {
 		if (!state.confirmOptions || state.confirmOptions.includes('--switch')) {
 			confirmItems.push(
 				createFlagsQuickPickItem<CreateFlags>(state.flags, ['--switch'], {
-					label: `Create & Switch to Branch`,
+					label: t('branch.createAndSwitchToBranch', 'Create & Switch to Branch'),
 					detail: `Will create and switch to a new branch named ${state.name} from ${getReferenceLabel(
 						state.reference,
 					)}`,
@@ -538,7 +542,7 @@ export class BranchGitCommand extends QuickCommand {
 			confirmItems.push(
 				createFlagsQuickPickItem<CreateFlags>(state.flags, ['--worktree'], {
 					label: `${context.title} in New Worktree`,
-					description: 'avoids modifying your working tree',
+					description: t('branch.avoidsModifyingWorkingTree', 'avoids modifying your working tree'),
 					detail: `Will create a new worktree for a new branch named ${state.name} from ${getReferenceLabel(
 						state.reference,
 					)}`,
@@ -651,8 +655,8 @@ export class BranchGitCommand extends QuickCommand {
 					}
 				} catch (ex) {
 					if (BranchError.is(ex, 'notFullyMerged')) {
-						const confirm = { title: 'Delete Branch' };
-						const cancel = { title: 'Cancel', isCloseAffordance: true };
+					const confirm = { title: t('branch.deleteBranch', 'Delete Branch') };
+					const cancel = { title: t('common.cancel', 'Cancel'), isCloseAffordance: true };
 						const result = await window.showWarningMessage(
 							`Unable to delete branch '${name}' as it is not fully merged. Do you want to delete it anyway?`,
 							{ modal: true },
@@ -757,7 +761,7 @@ export class BranchGitCommand extends QuickCommand {
 				const result = yield* pickBranchStep(state, context, {
 					filter: b => !b.remote,
 					picked: state.reference?.ref,
-					placeholder: 'Choose a branch to rename',
+					placeholder: t('branch.chooseBranchToRename', 'Choose a branch to rename'),
 				});
 				// Always break on the first step (so we will go back)
 				if (result === StepResultBreak) break;
@@ -811,7 +815,7 @@ export class BranchGitCommand extends QuickCommand {
 				const result = yield* pickBranchStep(state, context, {
 					filter: b => !b.remote,
 					picked: state.reference?.ref,
-					placeholder: 'Choose a branch to change its upstream tracking',
+					placeholder: t('branch.chooseBranchToChangeUpstream', 'Choose a branch to change its upstream tracking'),
 				});
 				// Always break on the first step (so we will go back)
 				if (result === StepResultBreak) break;
@@ -822,15 +826,18 @@ export class BranchGitCommand extends QuickCommand {
 			if (state.counter < 4 || state.upstream === undefined) {
 				const result = yield* pickOrResetBranchStep(state, context, {
 					filter: b => b.remote,
-					placeholder: 'Choose an upstream branch to track',
+					placeholder: t('branch.chooseUpstreamBranchToTrack', 'Choose an upstream branch to track'),
 					picked: state.upstream?.ref,
 					// title: `Set Upstream for ${getReferenceLabel(state.reference, false)}`,
 					reset:
 						state.reference.upstream != null
 							? {
-									label: 'Unset Upstream',
-									description: 'Removes any upstream tracking',
-									button: { icon: new ThemeIcon('discard'), tooltip: 'Unset Upstream' },
+									label: t('branch.unsetUpstream', 'Unset Upstream'),
+									description: t('branch.removesUpstreamTracking', 'Removes any upstream tracking'),
+									button: {
+										icon: new ThemeIcon('discard'),
+										tooltip: t('branch.unsetUpstream', 'Unset Upstream'),
+									},
 								}
 							: undefined,
 				});
@@ -856,19 +863,19 @@ export class BranchGitCommand extends QuickCommand {
 	}
 
 	private *upstreamCommandConfirmStep(state: UpstreamStepState, context: Context): StepResultGenerator<void> {
-		let title;
-		let detail;
+		let title: string;
+		let detail: string;
 		if (state.upstream == null) {
-			title = 'Unset Upstream';
+			title = t('branch.unsetUpstream', 'Unset Upstream');
 			detail = `Will remove the upstream tracking from ${getReferenceLabel(state.reference)}`;
 		} else if (state.reference.upstream == null) {
-			title = 'Set Upstream';
+			title = t('branch.setUpstream', 'Set Upstream');
 			detail = `Will set the upstream tracking for ${getReferenceLabel(state.reference)} to ${getReferenceLabel(
 				state.upstream,
 				{ label: false },
 			)}`;
 		} else {
-			title = `Change Upstream`;
+			title = t('branch.changeUpstream', 'Change Upstream');
 			detail = `Will change the upstream tracking for ${getReferenceLabel(state.reference)} to ${getReferenceLabel(
 				state.upstream,
 				{ label: false },

@@ -1,3 +1,4 @@
+import { t, tf } from '../../system/i18n';
 import type { CancellationToken, Disposable, Event, MessageItem, ProgressOptions } from 'vscode';
 import { CancellationTokenSource, env, EventEmitter, window } from 'vscode';
 import { fetch } from '@env/fetch';
@@ -568,11 +569,11 @@ export class AIProviderService implements AIService, Disposable {
 		let label;
 		switch (feature) {
 			case 'generate-searchQuery':
-				label = `AI-powered search (preview) ${suffix}`;
+				label = tf('ai.aiPoweredSearchPreview', { suffix }, `AI-powered search (preview) ${suffix}`);
 				break;
 
 			default:
-				label = isAdvancedFeature(feature) ? `This AI preview feature ${suffix}` : `This AI feature ${suffix}`;
+				label = isAdvancedFeature(feature) ? tf('ai.thisAIPreviewFeature', { suffix }, `This AI preview feature ${suffix}`) : tf('ai.thisAIFeature', { suffix }, `This AI feature ${suffix}`);
 		}
 
 		if (!(await ensureFeatureAccess(this.container, label, feature, source))) {
@@ -785,20 +786,20 @@ export class AIProviderService implements AIService, Disposable {
 										? 'teams'
 										: 'advanced';
 
-								const upgrade = { title: `Upgrade to ${getSubscriptionPlanName(plan)}` };
-								const result = await window.showErrorMessage(
-									"This AI feature isn't included in your current plan. Please upgrade and try again.",
-									upgrade,
-								);
+							const upgrade = { title: tf('ai.upgradeTo', { plan: getSubscriptionPlanName(plan) }, `Upgrade to ${getSubscriptionPlanName(plan)}`) };
+							const result = await window.showErrorMessage(
+								t('ai.aiFeatureNotIncludedInCurrentPlan', "This AI feature isn't included in your current plan. Please upgrade and try again."),
+								upgrade,
+							);
 
 								if (result === upgrade) {
 									void this.container.subscription.manageSubscription(source);
 								}
 							} else {
 								// Users without accounts would never get here since they would have been blocked by `ensureFeatureAccess`
-								const upgrade = { title: 'Upgrade to Pro' };
+								const upgrade = { title: t('directive.upgradeToPro', 'Upgrade to Pro') };
 								const result = await window.showErrorMessage(
-									'Please upgrade to GitLens Pro to access this AI feature and try again.',
+									t('ai.pleaseUpgradeToProToAccessAIFeature', 'Please upgrade to GitLens Pro to access this AI feature and try again.'),
 									upgrade,
 								);
 
@@ -810,9 +811,9 @@ export class AIProviderService implements AIService, Disposable {
 							return undefined;
 						}
 						case AIErrorReason.RequestTooLarge: {
-							const switchModel: MessageItem = { title: 'Switch Model' };
+							const switchModel: MessageItem = { title: t('ai.switchModel', 'Switch Model') };
 							const result = await window.showErrorMessage(
-								'Your request is too large. Please reduce the size of your request or switch to a different model, and then try again.',
+								t('ai.requestTooLargePleaseReduceOrSwitch', 'Your request is too large. Please reduce the size of your request or switch to a different model, and then try again.'),
 								switchModel,
 							);
 							if (result === switchModel) {
@@ -821,9 +822,9 @@ export class AIProviderService implements AIService, Disposable {
 							return undefined;
 						}
 						case AIErrorReason.UserQuotaExceeded: {
-							const increaseLimit: MessageItem = { title: 'Increase Limit' };
+							const increaseLimit: MessageItem = { title: t('ai.increaseLimit', 'Increase Limit') };
 							const result = await window.showErrorMessage(
-								"Your request could not be completed because you've reached the weekly Al usage limit for your current plan. Upgrade to unlock more Al-powered actions.",
+								t('ai.userQuotaExceededUpgradeToUnlock', "Your request could not be completed because you've reached the weekly Al usage limit for your current plan. Upgrade to unlock more Al-powered actions."),
 								increaseLimit,
 							);
 
@@ -834,9 +835,9 @@ export class AIProviderService implements AIService, Disposable {
 							return undefined;
 						}
 						case AIErrorReason.RateLimitExceeded: {
-							const switchModel: MessageItem = { title: 'Switch Model' };
+							const switchModel: MessageItem = { title: t('ai.switchModel', 'Switch Model') };
 							const result = await window.showErrorMessage(
-								'Rate limit exceeded. Please wait a few moments or switch to a different model, and then try again.',
+								t('ai.rateLimitExceededPleaseWaitOrSwitch', 'Rate limit exceeded. Please wait a few moments or switch to a different model, and then try again.'),
 								switchModel,
 							);
 							if (result === switchModel) {
@@ -846,9 +847,9 @@ export class AIProviderService implements AIService, Disposable {
 							return undefined;
 						}
 						case AIErrorReason.RateLimitOrFundsExceeded: {
-							const switchModel: MessageItem = { title: 'Switch Model' };
+							const switchModel: MessageItem = { title: t('ai.switchModel', 'Switch Model') };
 							const result = await window.showErrorMessage(
-								'Rate limit exceeded, or your account is out of funds. Please wait a few moments, check your account balance, or switch to a different model, and then try again.',
+								t('ai.rateLimitOrFundsExceeded', 'Rate limit exceeded, or your account is out of funds. Please wait a few moments, check your account balance, or switch to a different model, and then try again.'),
 								switchModel,
 							);
 							if (result === switchModel) {
@@ -858,15 +859,15 @@ export class AIProviderService implements AIService, Disposable {
 						}
 						case AIErrorReason.ServiceCapacityExceeded: {
 							void window.showErrorMessage(
-								'GitKraken AI is temporarily unable to process your request due to high volume. Please wait a few moments and try again. If this issue persists, please contact support.',
-								'OK',
+								t('ai.serviceCapacityExceeded', 'GitKraken AI is temporarily unable to process your request due to high volume. Please wait a few moments and try again. If this issue persists, please contact support.'),
+								t('common.ok', 'OK'),
 							);
 							return undefined;
 						}
 						case AIErrorReason.ModelNotSupported: {
-							const switchModel: MessageItem = { title: 'Switch Model' };
+							const switchModel: MessageItem = { title: t('ai.switchModel', 'Switch Model') };
 							const result = await window.showErrorMessage(
-								'The selected model is not supported for this request. Please select a different model and try again.',
+								t('ai.modelNotSupportedForRequest', 'The selected model is not supported for this request. Please select a different model and try again.'),
 								switchModel,
 							);
 							if (result === switchModel) {
@@ -875,9 +876,9 @@ export class AIProviderService implements AIService, Disposable {
 							return undefined;
 						}
 						case AIErrorReason.Unauthorized: {
-							const switchModel: MessageItem = { title: 'Switch Model' };
+							const switchModel: MessageItem = { title: t('ai.switchModel', 'Switch Model') };
 							const result = await window.showErrorMessage(
-								'You do not have access to the selected model. Please select a different model and try again.',
+								t('ai.noAccessToSelectedModel', 'You do not have access to the selected model. Please select a different model and try again.'),
 								switchModel,
 							);
 							if (result === switchModel) {

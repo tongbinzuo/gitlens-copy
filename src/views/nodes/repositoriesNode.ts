@@ -2,6 +2,7 @@ import type { TextEditor } from 'vscode';
 import { Disposable, TreeItem, TreeItemCollapsibleState, window, workspace } from 'vscode';
 import type { RepositoriesChangeEvent } from '../../git/gitProviderService';
 import { GitUri, unknownGitUri } from '../../git/gitUri';
+import { t } from '../../system/i18n';
 import { gate } from '../../system/decorators/gate';
 import { debug } from '../../system/decorators/log';
 import { weakEvent } from '../../system/event';
@@ -28,7 +29,7 @@ export class RepositoriesNode extends SubscribeableViewNode<
 	getChildren(): ViewNode[] {
 		if (this.children == null) {
 			const repositories = this.view.container.git.openRepositories;
-			if (repositories.length === 0) return [new MessageNode(this.view, this, 'No repositories could be found.')];
+			if (repositories.length === 0) return [new MessageNode(this.view, this, t('workspaces.noRepositoriesCouldBeFound'))];
 
 			this.children = repositories.map(r => new RepositoryNode(GitUri.fromRepoPath(r.path), this.view, this, r));
 		}
@@ -41,7 +42,7 @@ export class RepositoriesNode extends SubscribeableViewNode<
 		const isLinkedWorkspace = isInWorkspacesView && this.view.container.workspaces.currentWorkspaceId != null;
 		const isCurrentLinkedWorkspace = isLinkedWorkspace && this.view.container.workspaces.currentWorkspace != null;
 		const item = new TreeItem(
-			isInWorkspacesView ? 'Current Window' : 'Repositories',
+			isInWorkspacesView ? t('workspaces.currentWindow') : t('repository.repositories'),
 			isInWorkspacesView ? TreeItemCollapsibleState.Collapsed : TreeItemCollapsibleState.Expanded,
 		);
 
@@ -85,7 +86,7 @@ export class RepositoriesNode extends SubscribeableViewNode<
 		if (repositories.length === 0 && (this.children == null || this.children.length === 0)) return;
 
 		if (repositories.length === 0) {
-			this.children = [new MessageNode(this.view, this, 'No repositories could be found.')];
+			this.children = [new MessageNode(this.view, this, t('workspaces.noRepositoriesCouldBeFound'))];
 			return;
 		}
 

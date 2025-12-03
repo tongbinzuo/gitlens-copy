@@ -11,6 +11,7 @@ import { CommandQuickPickItem } from '../quickpicks/items/common';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
 import { isFolderUri } from '../system/-webview/path';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { pad } from '../system/string';
 import { ActiveEditorCommand } from './commandBase';
@@ -45,7 +46,7 @@ export class DiffFolderWithRevisionCommand extends ActiveEditorCommand {
 				this.container,
 				uri,
 				editor,
-				`Open Folder Changes with Revision`,
+				t('git.openFolderChangesWithRevision', 'Open Folder Changes with Revision'),
 			);
 			if (repo == null) return;
 
@@ -60,14 +61,14 @@ export class DiffFolderWithRevisionCommand extends ActiveEditorCommand {
 				);
 
 			const relativePath = repo.git.getRelativePath(uri, repo.path);
-			const title = `Open Folder Changes with Revision${pad(GlyphChars.Dot, 2, 2)}${relativePath}${
+			const title = `${t('git.openFolderChangesWithRevision', 'Open Folder Changes with Revision')}${pad(GlyphChars.Dot, 2, 2)}${relativePath}${
 				gitUri.sha ? ` at ${shortenRevision(gitUri.sha)}` : ''
 			}`;
-			const pick = await showCommitPicker(log, title, 'Choose a commit to compare with', {
+			const pick = await showCommitPicker(log, title, t('git.chooseCommitToCompare', 'Choose a commit to compare with'), {
 				picked: gitUri.sha,
 				showOtherReferences: [
 					CommandQuickPickItem.fromCommand<DiffFolderWithRevisionFromCommandArgs>(
-						'Choose a Branch or Tag...',
+						t('git.chooseBranchOrTag', 'Choose a Branch or Tag...'),
 						'gitlens.diffFolderWithRevisionFrom',
 					),
 				],
@@ -77,7 +78,7 @@ export class DiffFolderWithRevisionCommand extends ActiveEditorCommand {
 			void openFolderCompare(this.container, uri, { repoPath: repo.path, lhs: pick.ref, rhs: gitUri.sha ?? '' });
 		} catch (ex) {
 			Logger.error(ex, 'DiffFolderWithRevisionCommand');
-			void showGenericErrorMessage('Unable to open comparison');
+			void showGenericErrorMessage(t('git.unableToOpenComparison', 'Unable to open comparison'));
 		}
 	}
 }

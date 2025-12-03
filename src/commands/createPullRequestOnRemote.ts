@@ -9,6 +9,7 @@ import { getBranchMergeTargetName } from '../git/utils/-webview/branch.utils';
 import { getBranchNameWithoutRemote, getRemoteNameFromBranchName } from '../git/utils/branch.utils';
 import { getRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command, executeCommand } from '../system/-webview/command';
+import { t, tf } from '../system/i18n';
 import { GlCommandBase } from './commandBase';
 import type { OpenOnRemoteCommandArgs } from './openOnRemote';
 
@@ -34,14 +35,23 @@ export class CreatePullRequestOnRemoteCommand extends GlCommandBase {
 		if (args?.repoPath != null) {
 			repo = this.container.git.getRepository(args.repoPath);
 		}
-		repo ??= await getRepositoryOrShowPicker(this.container, 'Create Pull Request', undefined, undefined);
+		repo ??= await getRepositoryOrShowPicker(
+			this.container,
+			t('pullRequest.createPullRequest', 'Create Pull Request'),
+			undefined,
+			undefined,
+		);
 		if (repo == null) return;
 
 		if (args == null) {
 			const branch = await repo.git.branches.getBranch();
 			if (branch?.upstream == null) {
 				void window.showErrorMessage(
-					`Unable to create a pull request for branch \`${branch?.name}\` as it hasn't been published to a remote.`,
+					tf(
+						'git.unableToCreatePullRequest',
+						{ branch: branch?.name ?? 'unknown' },
+						`Unable to create a pull request for branch \`${branch?.name}\` as it hasn't been published to a remote.`,
+					),
 				);
 				return;
 			}
@@ -57,7 +67,11 @@ export class CreatePullRequestOnRemoteCommand extends GlCommandBase {
 		const compareRemote = await repo.git.remotes.getRemote(args.remote);
 		if (compareRemote?.provider == null) {
 			void window.showErrorMessage(
-				`Unable to create a pull request for branch \`${args.compare}\` because it is not associated with a supported remote provider.`,
+				tf(
+					'git.unableToCreatePullRequestNoProvider',
+					{ branch: args.compare },
+					`Unable to create a pull request for branch \`${args.compare}\` because it is not associated with a supported remote provider.`,
+				),
 			);
 			return;
 		}

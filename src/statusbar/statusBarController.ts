@@ -16,6 +16,7 @@ import { once } from '../system/event';
 import { Logger } from '../system/logger';
 import { getLogScope, setLogScopeExit } from '../system/logger.scope';
 import type { MaybePausedResult } from '../system/promise';
+import { t, tf } from '../system/i18n';
 import { getSettledValue, pauseOnCancelOrTimeout } from '../system/promise';
 import type { LinesChangeEvent, LineState } from '../trackers/lineTracker';
 
@@ -111,7 +112,7 @@ export class StatusBarController implements Disposable {
 					alignment,
 					alignment === StatusBarAlignment.Right ? 1000 : 0,
 				);
-			this._statusBarBlame.name = 'GitLens Current Line Blame';
+			this._statusBarBlame.name = t('git.gitLensCurrentLineBlame', 'GitLens Current Line Blame');
 			this._statusBarBlame.command = configuration.get('statusBar.command');
 
 			if (configuration.changed(e, 'statusBar.enabled')) {
@@ -173,24 +174,30 @@ export class StatusBarController implements Disposable {
 					};
 
 					if (doc.canDirtyIdle) {
-						statusBarItem.text = '$(watch) Blame Paused';
+						statusBarItem.text = `$(watch) ${t('git.blamePaused', 'Blame Paused')}`;
+						const delay = configuration.get('advanced.blame.delayAfterEdit');
+						const link = createMarkdownCommandLink<[undefined, string]>('gitlens.showSettingsPage', [
+							undefined,
+							'advanced.blame.delayAfterEdit',
+						]);
 						statusBarItem.tooltip.appendMarkdown(
-							`Blame will resume after a [${configuration.get(
-								'advanced.blame.delayAfterEdit',
-							)} ms delay](${createMarkdownCommandLink<[undefined, string]>('gitlens.showSettingsPage', [
-								undefined,
-								'advanced.blame.delayAfterEdit',
-							])} 'Change the after edit delay') to limit the performance impact because there are unsaved changes`,
+							tf('git.blameWillResumeAfterDelay', {
+								delay: String(delay),
+								link: link,
+							}, `Blame will resume after a [${delay} ms delay](${link} 'Change the after edit delay') to limit the performance impact because there are unsaved changes`),
 						);
 					} else {
-						statusBarItem.text = '$(debug-pause) Blame Paused';
+						statusBarItem.text = `$(debug-pause) ${t('git.blamePaused', 'Blame Paused')}`;
+						const threshold = configuration.get('advanced.blame.sizeThresholdAfterEdit');
+						const link = createMarkdownCommandLink<[undefined, string]>(
+							'gitlens.showSettingsPage',
+							[undefined, 'advanced.blame.sizeThresholdAfterEdit'],
+						);
 						statusBarItem.tooltip.appendMarkdown(
-							`Blame will resume after saving because there are unsaved changes and the file is over the [${configuration.get(
-								'advanced.blame.sizeThresholdAfterEdit',
-							)} line threshold](${createMarkdownCommandLink<[undefined, string]>(
-								'gitlens.showSettingsPage',
-								[undefined, 'advanced.blame.sizeThresholdAfterEdit'],
-							)} 'Change the after edit line threshold') to limit the performance impact`,
+							tf('git.blameWillResumeAfterSaving', {
+								threshold: String(threshold),
+								link: link,
+							}, `Blame will resume after saving because there are unsaved changes and the file is over the [${threshold} line threshold](${link} 'Change the after edit line threshold') to limit the performance impact`),
 						);
 					}
 
@@ -256,56 +263,56 @@ export class StatusBarController implements Disposable {
 		let actionTooltip: string;
 		switch (cfg.command) {
 			case 'gitlens.copyRemoteCommitUrl':
-				actionTooltip = 'Click to Copy Remote Commit URL';
+				actionTooltip = t('git.clickToCopyRemoteCommitUrl', 'Click to Copy Remote Commit URL');
 				break;
 			case 'gitlens.copyRemoteFileUrl':
 				this._statusBarBlame.command = 'gitlens.copyRemoteFileUrlToClipboard' satisfies GlCommands;
-				actionTooltip = 'Click to Copy Remote File Revision URL';
+				actionTooltip = t('git.clickToCopyRemoteFileRevisionUrl', 'Click to Copy Remote File Revision URL');
 				break;
 			case 'gitlens.diffWithPrevious':
 				this._statusBarBlame.command = 'gitlens.diffLineWithPrevious' satisfies GlCommands;
-				actionTooltip = 'Click to Open Line Changes with Previous Revision';
+				actionTooltip = t('git.clickToOpenLineChangesWithPrevious', 'Click to Open Line Changes with Previous Revision');
 				break;
 			case 'gitlens.diffWithWorking':
 				this._statusBarBlame.command = 'gitlens.diffLineWithWorking' satisfies GlCommands;
-				actionTooltip = 'Click to Open Line Changes with Working File';
+				actionTooltip = t('git.clickToOpenLineChangesWithWorking', 'Click to Open Line Changes with Working File');
 				break;
 			case 'gitlens.openCommitOnRemote':
-				actionTooltip = 'Click to Open Commit on Remote';
+				actionTooltip = t('git.clickToOpenCommitOnRemote', 'Click to Open Commit on Remote');
 				break;
 			case 'gitlens.openFileOnRemote':
-				actionTooltip = 'Click to Open Revision on Remote';
+				actionTooltip = t('git.clickToOpenRevisionOnRemote', 'Click to Open Revision on Remote');
 				break;
 			case 'gitlens.revealCommitInView':
-				actionTooltip = 'Click to Reveal Commit in the Side Bar';
+				actionTooltip = t('git.clickToRevealCommitInSideBar', 'Click to Reveal Commit in the Side Bar');
 				break;
 			case 'gitlens.showCommitsInView':
-				actionTooltip = 'Click to Search for Commit';
+				actionTooltip = t('git.clickToSearchForCommit', 'Click to Search for Commit');
 				break;
 			case 'gitlens.showQuickCommitDetails':
-				actionTooltip = 'Click to Show Commit';
+				actionTooltip = t('git.clickToShowCommit', 'Click to Show Commit');
 				break;
 			case 'gitlens.showQuickCommitFileDetails':
-				actionTooltip = 'Click to Show Commit (file)';
+				actionTooltip = t('git.clickToShowCommitFile', 'Click to Show Commit (file)');
 				break;
 			case 'gitlens.showQuickRepoHistory':
-				actionTooltip = 'Click to Show Branch History';
+				actionTooltip = t('git.clickToShowBranchHistory', 'Click to Show Branch History');
 				break;
 			case 'gitlens.showQuickFileHistory':
-				actionTooltip = 'Click to Show File History';
+				actionTooltip = t('git.clickToShowFileHistory', 'Click to Show File History');
 				break;
 			case 'gitlens.toggleCodeLens':
-				actionTooltip = 'Click to Toggle Git CodeLens';
+				actionTooltip = t('git.clickToToggleGitCodeLens', 'Click to Toggle Git CodeLens');
 				break;
 			case 'gitlens.toggleFileBlame':
 				this._statusBarBlame.command = 'gitlens.toggleFileBlame:statusbar' satisfies GlCommands;
-				actionTooltip = 'Click to Toggle File Blame';
+				actionTooltip = t('git.clickToToggleFileBlame', 'Click to Toggle File Blame');
 				break;
 			case 'gitlens.toggleFileChanges': {
 				if (commit.file != null) {
 					this._statusBarBlame.command = createCommand<[Uri, ToggleFileChangesAnnotationCommandArgs]>(
 						'gitlens.toggleFileChanges:statusbar',
-						'Toggle File Changes',
+						t('git.toggleFileChanges', 'Toggle File Changes'),
 						commit.file.uri,
 						{
 							type: 'changes',
@@ -315,14 +322,14 @@ export class StatusBarController implements Disposable {
 				} else {
 					this._statusBarBlame.command = 'gitlens.toggleFileChanges:statusbar' satisfies GlCommands;
 				}
-				actionTooltip = 'Click to Toggle File Changes';
+				actionTooltip = t('git.clickToToggleFileChanges', 'Click to Toggle File Changes');
 				break;
 			}
 			case 'gitlens.toggleFileChangesOnly': {
 				if (commit.file != null) {
 					this._statusBarBlame.command = createCommand<[Uri, ToggleFileChangesAnnotationCommandArgs]>(
 						'gitlens.toggleFileChanges:statusbar',
-						'Toggle File Changes',
+						t('git.toggleFileChanges', 'Toggle File Changes'),
 						commit.file.uri,
 						{
 							type: 'changes',
@@ -332,16 +339,16 @@ export class StatusBarController implements Disposable {
 				} else {
 					this._statusBarBlame.command = 'gitlens.toggleFileChanges:statusbar' satisfies GlCommands;
 				}
-				actionTooltip = 'Click to Toggle File Changes';
+				actionTooltip = t('git.clickToToggleFileChanges', 'Click to Toggle File Changes');
 				break;
 			}
 			case 'gitlens.toggleFileHeatmap':
 				this._statusBarBlame.command = 'gitlens.toggleFileHeatmap:statusbar' satisfies GlCommands;
-				actionTooltip = 'Click to Toggle File Heatmap';
+				actionTooltip = t('git.clickToToggleFileHeatmap', 'Click to Toggle File Heatmap');
 				break;
 		}
 
-		this._statusBarBlame.tooltip = new MarkdownString(`Loading... \n\n---\n\n${actionTooltip}`);
+		this._statusBarBlame.tooltip = new MarkdownString(`${t('git.loading', 'Loading...')} \n\n---\n\n${actionTooltip}`);
 		this._statusBarBlame.accessibilityInformation = {
 			label: `${this._statusBarBlame.text}\n${actionTooltip}`,
 		};

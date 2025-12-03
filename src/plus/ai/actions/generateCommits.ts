@@ -1,3 +1,4 @@
+import { t, tf } from '../../../system/i18n';
 import type { CancellationToken, ProgressOptions } from 'vscode';
 import type { Source } from '../../../constants.telemetry';
 import { CancellationError } from '../../../errors';
@@ -93,7 +94,7 @@ export async function generateCommits(
 			},
 
 			getProgressTitle: (model, attempt) =>
-				`Generating commits with ${model.name}...${attempt > 0 ? ` (attempt ${attempt + 1})` : ''}`,
+				tf('ai.generatingCommitsWith', { modelName: model.name, attempt: attempt > 0 ? ` (attempt ${attempt + 1})` : '' }, `Generating commits with ${model.name}...${attempt > 0 ? ` (attempt ${attempt + 1})` : ''}`),
 
 			getTelemetryInfo: (model, attempt) => ({
 				key: 'ai/generate',
@@ -177,14 +178,15 @@ function validateCommitsResponse(
 
 		// Check for duplicate hunks
 		if (duplicateHunks.length > 0) {
-			const errorMessage = `Duplicate hunks found: ${duplicateHunks.join(', ')}`;
-			const retryPrompt = dedent(`
+			const duplicateHunksStr = duplicateHunks.join(', ');
+			const errorMessage = tf('ai.duplicateHunksFound', { hunks: duplicateHunksStr }, `Duplicate hunks found: ${duplicateHunksStr}`);
+			const retryPrompt = dedent(tf('ai.duplicateHunksRetryPrompt', { hunks: duplicateHunksStr }, `
 				Your previous response uses some hunks multiple times. Each hunk can only be used once across all commits.
 
-				Duplicate hunks: ${duplicateHunks.join(', ')}
+				Duplicate hunks: ${duplicateHunksStr}
 
 				Please provide a corrected response where each hunk is used only once.
-			`);
+			`));
 			return { isValid: false, errorMessage: errorMessage, retryPrompt: retryPrompt };
 		}
 
@@ -198,14 +200,15 @@ function validateCommitsResponse(
 
 		// Check for missing hunks
 		if (missingHunkIndices.length > 0) {
-			const errorMessage = `Missing hunks: ${missingHunkIndices.join(', ')}`;
-			const retryPrompt = dedent(`
+			const missingHunksStr = missingHunkIndices.join(', ');
+			const errorMessage = tf('ai.missingHunks', { hunks: missingHunksStr }, `Missing hunks: ${missingHunksStr}`);
+			const retryPrompt = dedent(tf('ai.missingHunksRetryPrompt', { hunks: missingHunksStr }, `
 				Your previous response is missing some hunks that were in the original input. All hunks must be included in the commits.
 
-				Missing hunks: ${missingHunkIndices.join(', ')}
+				Missing hunks: ${missingHunksStr}
 
 				Please provide a corrected response that includes all hunks.
-			`);
+			`));
 			return { isValid: false, errorMessage: errorMessage, retryPrompt: retryPrompt };
 		}
 

@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
 import { getAltKeySymbol } from '@env/platform';
 import type { State } from '../../../commitDetails/protocol';
+import { createI18n } from '../../shared/i18n';
 import { commitActionStyles } from './commit-action.css';
 
 @customElement('gl-inspect-nav')
@@ -64,6 +65,8 @@ export class GlInspectNav extends LitElement {
 
 	@property()
 	stashNumber?: string;
+
+	private readonly i18n = createI18n('en'); // TODO: Get language from state
 
 	get navigationState() {
 		if (this.navigation == null) {
@@ -187,7 +190,7 @@ export class GlInspectNav extends LitElement {
 				${when(
 					this.uncommitted,
 					() => html`
-						<gl-tooltip hoist content="Open SCM view"
+						<gl-tooltip hoist content="${this.i18n.t('commitDetails.openScmView')}"
 							><a
 								class="commit-action"
 								href="#"
@@ -210,7 +213,7 @@ export class GlInspectNav extends LitElement {
 				${when(
 					!this.uncommitted,
 					() => html`
-						<gl-tooltip hoist content="Show Commit Actions"
+						<gl-tooltip hoist content="${this.i18n.t('commitDetails.showCommitActions')}"
 							><a
 								class="commit-action"
 								href="#"

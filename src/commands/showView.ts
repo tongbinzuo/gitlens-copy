@@ -1,3 +1,4 @@
+import { t, tf } from '../system/i18n';
 import { window } from 'vscode';
 import type { Container } from '../container';
 import { command, executeCoreCommand } from '../system/-webview/command';
@@ -42,10 +43,10 @@ export class ShowViewCommand extends GlCommandBase {
 		}
 
 		const message = featureName
-			? `No repository detected. To view ${featureName}, open a folder containing a git repository or clone from a URL in Source Control.`
-			: 'No repository detected. To use GitLens, open a folder containing a git repository or clone from a URL in Source Control.';
+			? tf('git.noRepositoryDetectedToView', { featureName }, `No repository detected. To view ${featureName}, open a folder containing a git repository or clone from a URL in Source Control.`)
+			: t('git.noRepositoryDetectedToUseGitLens', 'No repository detected. To use GitLens, open a folder containing a git repository or clone from a URL in Source Control.');
 
-		const openRepo = { title: 'Open a Folder or Repo', isCloseAffordance: true };
+		const openRepo = { title: t('git.openAFolderOrRepo', 'Open a Folder or Repo'), isCloseAffordance: true };
 		const result = await window.showInformationMessage(message, openRepo);
 		if (result === openRepo) {
 			void executeCoreCommand('workbench.view.scm');

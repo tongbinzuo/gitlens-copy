@@ -8,6 +8,7 @@ import { CommandQuickPickItem } from '../quickpicks/items/common';
 import { showReferencePicker2 } from '../quickpicks/referencePicker';
 import { getBestRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command, executeCommand } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { ActiveEditorCommand } from './commandBase';
 import { getCommandUri } from './commandBase.utils';
@@ -53,7 +54,7 @@ export class OpenBranchOnRemoteCommand extends ActiveEditorCommand {
 				this.container,
 				gitUri,
 				editor,
-				args?.clipboard ? 'Copy Remote Branch URL' : 'Open Branch On Remote',
+				args?.clipboard ? t('git.copyRemoteBranchUrl', 'Copy Remote Branch URL') : t('git.openBranchOnRemote', 'Open Branch On Remote'),
 			)
 		)?.path;
 		if (!repoPath) return;
@@ -64,8 +65,8 @@ export class OpenBranchOnRemoteCommand extends ActiveEditorCommand {
 			if (args.branch == null) {
 				const result = await showReferencePicker2(
 					repoPath,
-					args.clipboard ? 'Copy Remote Branch URL' : 'Open Branch On Remote',
-					args.clipboard ? 'Choose a branch to copy the URL from' : 'Choose a branch to open',
+					args.clipboard ? t('git.copyRemoteBranchUrl', 'Copy Remote Branch URL') : t('git.openBranchOnRemote', 'Open Branch On Remote'),
+					args.clipboard ? t('git.chooseBranchToCopyUrl', 'Choose a branch to copy the URL from') : t('git.chooseBranchToOpen', 'Choose a branch to open'),
 					{
 						autoPick: true,
 						// checkmarks: false,
@@ -102,7 +103,7 @@ export class OpenBranchOnRemoteCommand extends ActiveEditorCommand {
 			}));
 		} catch (ex) {
 			Logger.error(ex, 'OpenBranchOnRemoteCommand');
-			void showGenericErrorMessage('Unable to open branch on remote provider');
+			void showGenericErrorMessage(t('git.unableToOpenBranchOnRemote', 'Unable to open branch on remote provider'));
 		}
 	}
 }

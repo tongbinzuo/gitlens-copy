@@ -5,6 +5,7 @@ import type { GitCommit, GitStashCommit } from '../git/models/commit';
 import { showGenericErrorMessage } from '../messages';
 import { showStashPicker } from '../quickpicks/stashPicker';
 import { command } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import type { CommandContext } from './commandContext';
 import { isCommandContextViewNodeHasCommit } from './commandContext.utils';
@@ -17,8 +18,8 @@ export interface ExplainStashCommandArgs extends ExplainBaseArgs {
 
 @command()
 export class ExplainStashCommand extends ExplainCommandBase {
-	pickerTitle = 'Explain Stash Changes';
-	repoPickerPlaceholder = 'Choose which repository to explain a stash from';
+	pickerTitle = t('ai.explainStashChanges', 'Explain Stash Changes');
+	repoPickerPlaceholder = t('ai.chooseRepositoryForStash', 'Choose which repository to explain a stash from');
 
 	constructor(container: Container) {
 		super(container, ['gitlens.ai.explainStash', 'gitlens.ai.explainStash:views']);
@@ -51,7 +52,7 @@ export class ExplainStashCommand extends ExplainCommandBase {
 				const pick = await showStashPicker(
 					svc.stash?.getStash(),
 					this.pickerTitle,
-					'Choose a stash to explain',
+					t('ai.chooseStashToExplain', 'Choose a stash to explain'),
 				);
 				if (pick?.ref == null) return;
 				args.rev = pick.ref;
@@ -72,7 +73,10 @@ export class ExplainStashCommand extends ExplainCommandBase {
 					context: { type: 'stash' },
 				},
 				{
-					progress: { location: ProgressLocation.Notification, title: 'Explaining stash...' },
+					progress: {
+						location: ProgressLocation.Notification,
+						title: t('ai.explainingStash', 'Explaining stash...'),
+					},
 				},
 			);
 
@@ -85,9 +89,12 @@ export class ExplainStashCommand extends ExplainCommandBase {
 
 			const { promise, model } = result;
 			this.openDocument(promise, `/explain/stash/${commit.ref}/${model.id}`, model, 'explain-stash', {
-				header: { title: 'Stash Summary', subtitle: commit.message || commit.ref },
+				header: {
+					title: t('ai.stashSummary', 'Stash Summary'),
+					subtitle: commit.message || commit.ref,
+				},
 				command: {
-					label: 'Explain Stash Changes',
+					label: t('ai.explainStashChanges', 'Explain Stash Changes'),
 					name: 'gitlens.ai.explainStash',
 					args: { repoPath: svc.path, ref: commit.ref, source: args.source },
 				},

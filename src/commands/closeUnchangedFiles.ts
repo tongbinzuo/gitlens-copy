@@ -4,6 +4,7 @@ import type { Container } from '../container';
 import { showGenericErrorMessage } from '../messages';
 import { getRepositoryOrShowPicker } from '../quickpicks/repositoryPicker';
 import { command } from '../system/-webview/command';
+import { t } from '../system/i18n';
 import { Logger } from '../system/logger';
 import { areUrisEqual } from '../system/uri';
 import { GlCommandBase } from './commandBase';
@@ -23,12 +24,12 @@ export class CloseUnchangedFilesCommand extends GlCommandBase {
 
 		try {
 			if (args.uris == null) {
-				const repo = await getRepositoryOrShowPicker(this.container, 'Close All Unchanged Files');
+				const repo = await getRepositoryOrShowPicker(this.container, t('git.closeAllUnchangedFiles', 'Close All Unchanged Files'));
 				if (repo == null) return;
 
 				const status = await repo.git.status.getStatus();
 				if (status == null) {
-					void window.showWarningMessage('Unable to close unchanged files');
+					void window.showWarningMessage(t('git.unableToCloseUnchangedFiles', 'Unable to close unchanged files'));
 
 					return;
 				}
@@ -59,7 +60,7 @@ export class CloseUnchangedFilesCommand extends GlCommandBase {
 			}
 		} catch (ex) {
 			Logger.error(ex, 'CloseUnchangedFilesCommand');
-			void showGenericErrorMessage('Unable to close all unchanged files');
+			void showGenericErrorMessage(t('git.unableToCloseAllUnchangedFiles', 'Unable to close all unchanged files'));
 		}
 	}
 }

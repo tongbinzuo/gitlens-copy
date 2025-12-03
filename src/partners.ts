@@ -1,3 +1,4 @@
+import { t, tf } from './system/i18n';
 import type { CancellationTokenSource, Extension, ExtensionContext, Uri } from 'vscode';
 import { extensions } from 'vscode';
 import type { ActionContext, HoverCommandsActionContext } from './api/gitlens';
@@ -59,19 +60,22 @@ function registerLiveShare(context: ExtensionContext) {
 			'liveshare',
 			'hover.commands',
 			{
-				name: 'Live Share',
+				name: t('git.liveShare', 'Live Share'),
 				label: (context: ActionContext) => {
 					if (context.type === 'hover.commands') {
 						if (context.commit.author.name !== 'You') {
-							return `$(live-share) Invite ${context.commit.author.name}${
+							return tf('git.inviteToLiveShareSession', {
+								name: context.commit.author.name,
+								statusText: (context.commit.author.presence as ContactPresence)?.statusText ?? '',
+							}, `$(live-share) Invite ${context.commit.author.name}${
 								(context.commit.author.presence as ContactPresence)?.statusText
 									? ` (${(context.commit.author.presence as ContactPresence)?.statusText})`
 									: ''
-							} to a Live Share Session`;
+							} to a Live Share Session`);
 						}
 					}
 
-					return '$(live-share) Start a Live Share Session';
+					return t('git.startLiveShareSession', '$(live-share) Start a Live Share Session');
 				},
 				run: async (context: ActionContext) => {
 					if (context.type !== 'hover.commands' || context.commit.author.name === 'You') {
